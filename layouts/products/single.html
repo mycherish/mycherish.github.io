@@ -95,5 +95,121 @@
     {{ end }}
   </main>
   <footer class="wrap"><a href="{{ "/" | relLangURL }}">{{ i18n "cpBack" }}</a><p>{{ .Title }}{{ with .Params.license }} · {{ . }}{{ end }}{{ with .Params.disclaimer }}<br>{{ . }}{{ end }}</p></footer>
+  <script>
+    (function () {
+      var T_COPY = '{{ i18n "cpCopy" }}';
+      var T_COPIED = '{{ i18n "cpCopied" }}';
+      var T_COPY_CODE = '{{ i18n "cpCopyCode" }}';
+      var T_COPIED_CODE = '{{ i18n "cpCopiedCode" }}';
+      var T_FALLBACK = '{{ i18n "cpCopyFallback" }}';
+      function wire(pre) {
+        var wrap = document.createElement('div');
+        wrap.className = 'codeblock';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        /* 标题栏语言标签：data-lang / language-xx，无语言回落 text */
+        var codeEl = pre.querySelector('code') || pre;
+        var lang = (codeEl.getAttribute('data-lang')
+          || (String(codeEl.className).match(/language-([\w+#.-]+)/) || [])[1]
+          || 'text').toLowerCase();
+        wrap.setAttribute('data-lang', lang);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.setAttribute('aria-label', T_COPY_CODE);
+        btn.textContent = T_COPY;
+        btn.addEventListener('click', function () {
+          var text = pre.innerText.replace(/\n+$/, '');
+          var resetTimer = null;
+          var done = function () {
+            clearTimeout(resetTimer);
+            btn.textContent = T_COPIED;
+            btn.classList.add('copied');
+            btn.setAttribute('aria-label', T_COPIED_CODE);
+            resetTimer = setTimeout(function () {
+              btn.textContent = T_COPY;
+              btn.classList.remove('copied');
+              btn.setAttribute('aria-label', T_COPY_CODE);
+            }, 1600);
+          };
+          var fail = function () {
+            clearTimeout(resetTimer);
+            btn.classList.remove('copied');
+            btn.textContent = T_FALLBACK;
+            resetTimer = setTimeout(function () { btn.textContent = T_COPY; }, 1800);
+          };
+          var legacy = function () {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) done(); else fail();
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, legacy);
+          } else { legacy(); }
+        });
+        wrap.appendChild(btn);
+      }
+      /* shell-tok:start */
+      var TOK_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+      function escHtml(s) {
+        return String(s).replace(/[&<>]/g, function (c) { return TOK_ESC[c]; });
+      }
+      var TOK_FLAG = /^--?[A-Za-z][\w.-]*$/;
+      var TOK_VAR = /^\$\{?[A-Za-z_][\w]*\}?$/;
+      var TOK_PKG = /@[0-9]/;
+      var TOK_VER = /^[0-9]+(\.[0-9]+)+/;
+      var TOK_STR = /^['"].*['"]$/;
+      function shellTokenClass(w, isFirst) {
+        if (w.indexOf('://') !== -1) return 'tok-url';
+        if (TOK_VAR.test(w)) return 'tok-var';
+        if (isFirst) return 'tok-cmd';
+        if (TOK_FLAG.test(w)) return 'tok-flag';
+        if (TOK_PKG.test(w) || TOK_VER.test(w)) return 'tok-pkg';
+        if (TOK_STR.test(w)) return 'tok-str';
+        return '';
+      }
+      function shellTokens(text) {
+        return String(text).split('\n').map(function (line) {
+          if (/^\s*#/.test(line)) return '<span class="tok-cm">' + escHtml(line) + '</span>';
+          var parts = line.split(/(\s+)/);
+          var out = '';
+          var seenWord = false;
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            if (!p) continue;
+            if (/^\s+$/.test(p)) { out += escHtml(p); continue; }
+            var cls = shellTokenClass(p, !seenWord);
+            out += cls ? '<span class="' + cls + '">' + escHtml(p) + '</span>' : escHtml(p);
+            seenWord = true;
+          }
+          return out;
+        }).join('\n');
+      }
+      /* shell-tok:end */
+      var LANG_SH = /(^|\s)language-(sh|bash|shell|zsh|console)(\s|$)/;
+      function tintCode(code) {
+        if (!LANG_SH.test(code.className)) return;
+        var cell = code.closest && code.closest('td');
+        if (cell && !cell.previousElementSibling) return; /* line-number gutter */
+        code.innerHTML = shellTokens(code.textContent);
+      }
+      var pros = document.querySelectorAll('.prose pre');
+      for (var i = 0; i < pros.length; i++) {
+        var td = pros[i].closest ? pros[i].closest('td') : null;
+        if (td && !td.previousElementSibling) continue; /* line-number gutter */
+        wire(pros[i]);
+      }
+      var codes = document.querySelectorAll('.prose pre code');
+      for (var j = 0; j < codes.length; j++) tintCode(codes[j]);
+    })();
+  </script>
 </body>
 </html>

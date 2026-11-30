@@ -81,3 +81,18 @@ other = "EN"
 
 [siteLatest]
 other = "Latest writing"
+
+[cpCopyCode]
+other = "Copy code"
+
+[cpCopy]
+other = "Copy"
+
+[cpCopied]
+other = "Copied"
+
+[cpCopiedCode]
+other = "Copied to clipboard"
+
+[cpCopyFallback]
+other = "Select all and copy"

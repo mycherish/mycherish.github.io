@@ -81,3 +81,18 @@ other = "中文"
 
 [siteLatest]
 other = "最新文章"
+
+[cpCopyCode]
+other = "复制代码"
+
+[cpCopy]
+other = "复制"
+
+[cpCopied]
+other = "已复制"
+
+[cpCopiedCode]
+other = "已复制到剪贴板"
+
+[cpCopyFallback]
+other = "全选复制"

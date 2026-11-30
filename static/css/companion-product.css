@@ -387,15 +387,10 @@ footer p {
   }
 }
 
-.prose pre {
-  background: var(--code);
-  color: var(--text);
-}
 .prose .highlight {
-  overflow-x: auto;
   margin-block: 18px;
-  border-radius: 10px;
-  background: var(--code);
+  border-radius: 0;
+  background: transparent;
 }
 .prose .highlight table {
   width: 100%;
@@ -466,4 +461,148 @@ nav {
   .feature-list {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- install code blocks: dark terminal card + one-click copy ---- */
+.prose pre {
+  margin: 0;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 0 0 12px 12px;
+  background: #171A20;
+  color: #E6EAF0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.prose pre code {
+  white-space: pre-wrap;
+}
+.codeblock {
+  position: relative;
+  border-radius: 12px;
+  padding-top: 38px;
+  background: #20242C;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+}
+.codeblock::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #FF5F57;
+  box-shadow: 18px 0 0 #FEBC2E, 36px 0 0 #28C840;
+}
+.codeblock::after {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 38px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8A93A3;
+}
+.codeblock .copy-btn {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #C9D1DB;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.codeblock:hover .copy-btn,
+.codeblock:focus-within .copy-btn,
+.codeblock .copy-btn.copied {
+  opacity: 1;
+}
+.copy-btn.copied {
+  color: #4ADE80;
+  border-color: #4ADE80;
+}
+@media (hover: none) {
+  .codeblock .copy-btn {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codeblock .copy-btn {
+    transition: none;
+  }
+}
+
+/* ---- syntax tinting on the dark terminal card ---- */
+.prose pre .tok-cmd {
+  color: #61AFEF;
+  font-weight: 600;
+}
+.prose pre .tok-flag {
+  color: #56B6C2;
+}
+.prose pre .tok-pkg {
+  color: #E5A263;
+}
+.prose pre .tok-url {
+  color: #7EE0A8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(126, 224, 168, 0.5);
+}
+.prose pre .tok-str {
+  color: #98C379;
+}
+.prose pre .tok-var {
+  color: #E06C75;
+}
+.prose pre .tok-cm {
+  color: #7A8494;
+  font-style: italic;
+}
+/* chroma token classes for richer fences (yaml / json / go / ...) */
+.prose .highlight .k,
+.prose .highlight .kc,
+.prose .highlight .kd,
+.prose .highlight .kn,
+.prose .highlight .kt {
+  color: #C678DD;
+}
+.prose .highlight .nb,
+.prose .highlight .nv,
+.prose .highlight .nt,
+.prose .highlight .nx {
+  color: #61AFEF;
+}
+.prose .highlight .m,
+.prose .highlight .mi,
+.prose .highlight .mf {
+  color: #D19A66;
+}
+.prose .highlight .s,
+.prose .highlight .s1,
+.prose .highlight .s2,
+.prose .highlight .se {
+  color: #98C379;
+}
+.prose .highlight .c,
+.prose .highlight .c1,
+.prose .highlight .cm {
+  color: #7A8494;
+  font-style: italic;
+}
+.prose .highlight .o,
+.prose .highlight .p {
+  color: #C8D3E0;
 }
