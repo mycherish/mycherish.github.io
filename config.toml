@@ -92,11 +92,11 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
     # 页面头部导航栏标题配置
     [params.header.title]
       # LOGO 的 URL
-      logo = ""
+      logo = "/images/logo.jpg"
       # 标题名称
       name = "Caelum 的博客"
       # 你可以在名称 (允许 HTML 格式) 之前添加其他信息, 例如图标
-      pre = "<i class='far fa-kiss-wink-heart fa-fw' aria-hidden='true'></i>"
+      pre = ""
       # 你可以在名称 (允许 HTML 格式) 之后添加其他信息, 例如图标
       post = ""
       # 是否为标题显示打字机动画
@@ -143,7 +143,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
   [params.app]
     # optional site title override for the app when added to an iOS home screen or Android launcher
     # 当添加到 iOS 主屏幕或者 Android 启动器时的标题, 覆盖默认标题
-    title = "LoveIt"
+    title = "Caelum"
     # 是否隐藏网站图标资源链接
     noFavicon = false
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件
@@ -160,7 +160,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
     enable = true
     # type of search engine ["lunr", "algolia"]
     # 搜索引擎的类型 ["lunr", "algolia"]
-    type = "algolia"
+    # lunr = 构建期把全站内容打进 /index.json，浏览器端检索（纯站内、无第三方）
+    # algolia = 第三方托管搜索，索引要单独上传，凭据会暴露在前端
+    type = "lunr"
     # max index length of the chunked content
     # 文章内容最长索引长度
     contentLength = 4000
@@ -174,10 +176,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
     highlightTag = "em"
     # 是否在搜索索引中使用基于 baseURL 的绝对路径
     absoluteURL = false
-    [params.search.algolia]
-      index = ""
-      appID = ""
-      searchKey = ""
 
   # 主页信息设置
   [params.home]
@@ -189,7 +187,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
       # Gravatar 邮箱，用于优先在主页显示的头像
       gravatarEmail = "determined_xw@126.com"
       # 主页显示头像的 URL
-      avatarURL = "https://cdn.jsdelivr.net/gh/mycherish/imgCloud/notion-avatar.png"
+      avatarURL = "/images/avatar.png"
       # 主页显示的网站标题 (支持 HTML 格式)
       title = "Caelum"
       # 主页显示的网站副标题 (允许 HTML 格式)
@@ -573,7 +571,10 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
     # 位于 "themes/LoveIt/assets/data/cdn/" 目录
     # 可以在你的项目下相同路径存放你自己的数据文件:
     # "assets/data/cdn/"
-    data = "jsdelivr.yml"
+    # 置空 = 全部第三方库（Font Awesome、搜索 JS 等）本地自托管：
+    # jsDelivr 在大陆网络不可达/不稳定，曾导致头部搜索图标（fas fa-search,
+    # U+F002）字体加载失败、被系统字体回退渲染成「典」字占位框。
+    data = ""
 
   # Compatibility config
   # 兼容性设置
@@ -695,7 +696,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
       [languages.en.params.home.profile]
         enable = true
         gravatarEmail = ""
-        avatarURL = ""
+        avatarURL = "/images/avatar.png"
         title = "Caelum"
         subtitle = "PHP / Go engineer. Building tools for everyday work."
         typeit = false
@@ -758,23 +759,19 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken", "
     [languages.zh-cn.params]
       [languages.zh-cn.params.search]
         enable = true
-        type = "algolia"
+        type = "lunr"
         contentLength = 4000
         placeholder = ""
         maxResultLength = 10
         snippetLength = 50
         highlightTag = "em"
         absoluteURL = false
-        [languages.zh-cn.params.search.algolia]
-          index = "index.zh-cn"
-          appID = "PASDMWALPK"
-          searchKey = "b42948e51daaa93df92381c8e2ac0f93"
       [languages.zh-cn.params.home]
         rss = 10
         [languages.zh-cn.params.home.profile]
           enable = true
           gravatarEmail = ""
-          avatarURL = "https://cdn.jsdelivr.net/gh/mycherish/imgCloud/notion-avatar.png"
+          avatarURL = "/images/avatar.png"
           title = ""
           subtitle = "保持阅读，坚持锻炼"
           typeit = true

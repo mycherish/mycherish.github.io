@@ -1,28 +1,54 @@
-/* Shared visual foundations. Vendor theme files remain untouched. */
+/* ====================================================================
+   Caelum design language —— 公共视觉层（唯一样式真源）
+   配方：Claude 的暖纸底与书卷衬线
+       × Apple 的系统字排版、毛玻璃导航与克制动效
+       × Gemini 的大圆角、胶囊微件与柔和点缀
+   供应商主题（LoveIt）保持原样，定制一律收敛到这里的 --ui-* token。
+   ==================================================================== */
 :root {
-  --ui-bg: #fafbf9;
-  --ui-text: #20251f;
-  --ui-muted: #596356;
-  --ui-meta: #687363;
-  --ui-line: #dce2d7;
-  --ui-panel: #f0f3ed;
-  --ui-accent: #385b33;
+  /* 纸与墨（Claude 暖纸色域） */
+  --ui-bg: #f7f5ef;
+  --ui-text: #23211c;
+  --ui-muted: #5f5b52;
+  --ui-meta: #6e6a60;
+  --ui-line: #e3dfd2;
+  --ui-panel: #efebe0;
+  --ui-card: #fdfcf9;
+  --ui-accent: #3d6335;
   --ui-on-accent: #fff;
+  /* 形状（Gemini 的圆角尺度） */
   --ui-radius: 10px;
-  --header-height: 64px;
+  --ui-radius-lg: 20px;
+  --ui-radius-pill: 999px;
+  /* 层级：固定头部必须高于页面内容，否则内容里任何 150+ 的元素都会盖住头部下拉 */
+  --ui-z-header: 400;
+  /* 光影与动效（Apple 的克制层次） */
+  --ui-shadow-1: 0 1px 2px rgb(35 30 20 / 5%), 0 2px 10px rgb(35 30 20 / 5%);
+  --ui-shadow-2: 0 2px 6px rgb(35 30 20 / 7%), 0 14px 36px rgb(35 30 20 / 9%);
+  --ui-ease: cubic-bezier(0.2, 0, 0.1, 1);
+  --ui-fast: 0.18s;
+  /* 字体：正文走 Apple 系统栈，标题走书卷衬线 */
   --ui-font:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif;
+  --ui-serif: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC",
+    "SimSun", serif;
+  --header-height: 64px;
+  --header-bg: rgb(247 245 239 / 82%);
 }
 :root[data-theme="dark"] {
-  --ui-bg: #171c19;
-  --ui-text: #eef1eb;
-  --ui-muted: #b3beb0;
-  --ui-meta: #a8b3a4;
-  --ui-line: #354037;
-  --ui-panel: #202822;
-  --ui-accent: #b7d5a4;
-  --ui-on-accent: #172215;
+  --ui-bg: #1a1814;
+  --ui-text: #edeadf;
+  --ui-muted: #b4b0a2;
+  --ui-meta: #a29e90;
+  --ui-line: #36332a;
+  --ui-panel: #24211a;
+  --ui-card: #221f18;
+  --ui-accent: #b9d3a2;
+  --ui-on-accent: #1c2410;
+  --ui-shadow-1: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 10px rgb(0 0 0 / 24%);
+  --ui-shadow-2: 0 2px 6px rgb(0 0 0 / 32%), 0 14px 36px rgb(0 0 0 / 38%);
+  --header-bg: rgb(26 24 20 / 78%);
 }
 body {
   background: var(--ui-bg);
@@ -31,38 +57,339 @@ body {
   font-size: 16px;
   line-height: 1.75;
 }
-header,
+
+/* ---- 公共头部：Apple 式毛玻璃，滚动内容从下方透出 ---- */
+header {
+  background: var(--header-bg);
+}
 [theme="dark"] header {
-  background: var(--ui-bg);
+  background: var(--header-bg);
+}
+/* 毛玻璃只给固定头部：页面内容里的 <header>（产品目录 hero、营销页 site-header）
+   是静态元素，糊一层 backdrop-filter 只会白白吃滚动性能。 */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #header-desktop,
+  #header-mobile {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+/* 主题的 header{z-index:150} 是全局元素选择器，页面内容里的 <header>
+   （产品目录的 .directory-hero、营销页的 .site-header）也会命中，
+   与固定头部同级却更晚出现，结果把头部的语言/主题下拉整个盖住。
+   固定头部显式抬到 400，内容区 header 在各自页面里归零。 */
+#header-desktop,
+#header-mobile {
+  z-index: var(--ui-z-header);
+}
+#header-desktop {
+  box-shadow: none;
+  border-bottom: 1px solid var(--ui-line);
 }
 #header-desktop .header-wrapper {
   width: min(1120px, calc(100% - 64px));
   margin: auto;
   padding: 0;
 }
-#header-desktop {
-  box-shadow: none;
-  border-bottom: 1px solid var(--ui-line);
-}
-#header-desktop .header-title {
+#header-desktop .header-title,
+#header-mobile .header-title {
   font-size: 20px;
-}
-#header-desktop .menu .menu-item {
-  font-size: 14px;
-  margin-inline: 8px;
 }
 #header-desktop .header-title a,
 #header-mobile .header-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 #header-desktop .header-title-pre,
 #header-mobile .header-title-pre {
   display: none;
 }
-#header-desktop .menu .menu-item.active {
-  font-weight: 600;
+/* 导航项：Gemini 式胶囊 chip */
+#header-desktop .menu a.menu-item {
+  margin-inline: 2px;
+  padding: 7px 14px;
+  border-radius: var(--ui-radius-pill);
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    color var(--ui-fast) var(--ui-ease);
+}
+#header-desktop .menu a.menu-item:hover {
+  background: var(--ui-panel);
+}
+#header-desktop .menu .menu-item {
+  font-size: 14px;
+}
+#header-desktop .menu a.menu-item.active {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-weight: 650;
+  box-shadow: var(--ui-shadow-1);
+}
+/* 图标类主导航项（GitHub）与文本项同构 */
+#header-desktop .menu a.menu-item .fa-fw {
+  vertical-align: -0.125em;
+}
+
+/* ---- 桌面搜索：默认收成 36px 幽灵图标，点击/聚焦原地展开 ----
+   与 LoveIt 行为对齐：点击放大镜原本会触发 body.blur 模态遮罩＋锁滚动，
+   折叠态下这条路径会放大成“整页变暗＋工具被裁掉”，桌面端予以解除，
+   改用 :focus-within 轻展开；ESC / 点击别处照常收起。 ---- */
+#header-desktop .menu .search {
+  flex-grow: 0 !important;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 2px;
+  vertical-align: middle;
+  transition: width 0.22s var(--ui-ease);
+}
+/* 展开时允许整行向左舒展，而不是把工具区挤出 overflow 裁剪线 */
+#header-desktop .header-wrapper .menu {
+  overflow: visible;
+  white-space: nowrap;
+}
+#header-desktop .menu .search .algolia-autocomplete {
+  display: inline-block;
+  width: 100%;
+  overflow: visible;
+}
+#header-desktop .menu .search input#search-input-desktop {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--ui-text);
+  box-shadow: none;
+  font-size: 13.5px;
+  caret-color: var(--ui-accent);
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    border-color var(--ui-fast) var(--ui-ease);
+}
+#header-desktop .menu .search input#search-input-desktop::placeholder {
+  color: var(--ui-meta);
+}
+#header-desktop .menu .search:focus-within,
+#header-desktop .menu .search.open {
+  width: min(240px, 21vw);
+}
+#header-desktop .menu .search:focus-within input#search-input-desktop,
+#header-desktop .menu .search.open input#search-input-desktop {
+  padding-left: 36px;
+  border-color: var(--ui-line);
+  background: var(--ui-card);
+}
+#header-desktop .menu .search .search-toggle {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: transparent !important;
+  color: var(--ui-muted);
+  z-index: 2;
+}
+#header-desktop .menu .search .search-toggle:hover {
   color: var(--ui-accent);
 }
+#header-desktop .menu .search .search-clear,
+#header-desktop .menu .search .search-loading {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: transparent !important;
+  color: var(--ui-meta);
+  z-index: 2;
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    color var(--ui-fast) var(--ui-ease);
+}
+#header-desktop .menu .search .search-clear:hover {
+  background: var(--ui-panel) !important;
+  color: var(--ui-text);
+}
+/* 主题 JS 会用内联 style 控制这个 a 的 display（inline / none），
+   所以不能靠父级 flex 居中，图标自己绝对定位到中心。 */
+#header-desktop .menu .search .search-clear i,
+#header-desktop .menu .search .search-loading i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+}
+/* 收起状态：输入框只当 36px 点击热区，内部文字必须彻底隐形，
+   否则占位符 "搜索文章标题或内容..." 会在 36px 里溢出到放大镜上，
+   渲染成一坨认不出的“花字”。 */
+#header-desktop .menu .search:not(:focus-within):not(.open) {
+  overflow: hidden;
+}
+#header-desktop .menu .search:not(:focus-within):not(.open) input#search-input-desktop {
+  color: transparent;
+  caret-color: transparent;
+  cursor: pointer;
+}
+#header-desktop .menu .search:not(:focus-within):not(.open) input#search-input-desktop::placeholder {
+  color: transparent;
+}
+/* 收起状态下不得残留 ✕ / 加载图标 */
+#header-desktop .menu .search:not(:focus-within):not(.open) .search-clear,
+#header-desktop .menu .search:not(:focus-within):not(.open) .search-loading {
+  display: none !important;
+}
+
+/* ---- 结果下拉面板：跟随设计 token（亮暗自适应） ----
+   LoveIt 默认 position: fixed + 贴视口右边 2rem，和居中的头部内容列错位 128px，
+   看起来像“飘在旁边”。这里贴齐头部内容列右缘（100% 指布局视口，已排除滚动条），
+   并把字号/间距收回到和头部同一档。
+   注意：主题把排版写在 .search-dropdown .dropdown-menu .suggestions 下，
+   选择器必须同层才能覆盖，否则字号一直在用主题的 1rem/16px。 ---- */
+@media (min-width: 681px) {
+  .search-dropdown.desktop {
+    top: calc(var(--header-height) + 2px);
+    right: max(2rem, calc((100% - 1120px) / 2));
+    width: min(30rem, calc(100% - 4rem));
+  }
+}
+.search-dropdown .dropdown-menu {
+  padding: 6px;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  background: var(--ui-card);
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow-2);
+}
+.search-dropdown .dropdown-menu .suggestions {
+  max-height: min(56vh, 400px);
+  overscroll-behavior: contain;
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion {
+  padding: 9px 11px;
+  border-radius: 8px;
+  transition: background var(--ui-fast) var(--ui-ease);
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion.cursor,
+.search-dropdown .dropdown-menu .suggestions .suggestion:hover {
+  background: var(--ui-panel);
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-title {
+  max-width: 70%;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--ui-text);
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-date {
+  padding-top: 3px;
+  font-size: 0.75rem;
+  color: var(--ui-meta);
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-context {
+  margin-top: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ui-muted);
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion em {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ui-accent) 16%, transparent);
+  color: inherit;
+  font-style: normal;
+}
+.search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-title em {
+  color: var(--ui-accent);
+}
+.search-dropdown .dropdown-menu .search-empty {
+  color: var(--ui-muted);
+}
+/* 面板底部的 “Search by Lunr.js” 署名：别用主题的蓝色链接，压到 meta 档 */
+.search-dropdown .dropdown-menu .search-footer {
+  padding: 8px 12px 6px;
+  font-size: 0.75rem;
+  color: var(--ui-meta);
+}
+.search-dropdown .dropdown-menu .search-footer a,
+.search-dropdown .dropdown-menu .search-footer a:hover {
+  color: var(--ui-meta);
+  border-bottom: 0;
+  font-size: inherit;
+}
+.search-dropdown .dropdown-menu .search-footer a:hover {
+  color: var(--ui-accent);
+}
+[theme="dark"] .search-dropdown .dropdown-menu .search-footer {
+  color: var(--ui-meta);
+}
+/* 暗色下主题用了 [theme=dark] 前缀（比上面高一级），
+   会把手选中条的底色和高亮色抢回它自己的蓝色系，这里按同层补齐。 */
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion.cursor,
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion:hover {
+  background: var(--ui-panel);
+}
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion em {
+  background: color-mix(in srgb, var(--ui-accent) 26%, transparent);
+  color: inherit;
+}
+/* 主题的暗色二级文字 #5d5d5f 压在 #24211a 上只有 3:1，看不清；
+   这里把面板内三档文字统一换回 token（正文 4.5:1 以上）。 */
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-title {
+  color: var(--ui-text);
+}
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-date {
+  color: var(--ui-meta);
+}
+[theme="dark"] .search-dropdown .dropdown-menu .suggestions .suggestion .suggestion-context {
+  color: var(--ui-muted);
+}
+
+/* ---- 桌面端解除搜索模态：不再整页变暗/锁滚动（移动端菜单不受影响） ---- */
+@media (min-width: 681px) {
+  body.blur {
+    overflow: auto;
+  }
+  body.blur #mask {
+    display: none;
+  }
+}
+
+/* 分隔线：从 1.5px 深色边框降为 1px 细线 */
+#header-desktop .menu .menu-item.delimiter,
+[theme="dark"] #header-desktop .menu .menu-item.delimiter {
+  width: 1px;
+  height: 20px;
+  margin: 0 8px;
+  border-left: 0;
+  background: var(--ui-line);
+}
+
+/* ---- 正文排版基调 ---- */
 .page a:hover {
   color: var(--ui-accent);
 }
@@ -81,8 +408,10 @@ header,
   border-left: 3px solid var(--ui-line);
   background: var(--ui-panel);
 }
-.single .single-title {
+.single-title {
+  font-family: var(--ui-serif);
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 .single .content,
 .product-directory .content {
@@ -108,8 +437,20 @@ summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .home img,
   .home a,
-  .button {
+  .button,
+  #header-desktop .menu a.menu-item {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---- 品牌徽标：星月宇航员（hugo 品牌 logo/favicon 配套） ---- */
+#header-desktop .header-title .logo,
+#header-mobile .header-title .logo {
+  width: 2em;
+  height: 2em;
+  max-height: 2em;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 0;
 }
