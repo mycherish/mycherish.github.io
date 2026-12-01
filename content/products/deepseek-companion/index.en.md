@@ -10,6 +10,8 @@ subtitle:
   - "Beside your workspace."
 intro: "Keep chatting with your own DeepSeek web account in DSH Web. Deep Think, Search, images, and conversation history, right beside your work."
 version: "0.1.3"
+icon: 💬
+iconColor: "#4f9d69"
 weight: 10
 summary: "DeepSeek web chat in DSH Web, with streaming replies, images, conversation history, and three window modes."
 platformSummary: "macOS · Supported DSH Web versions · Desktop not supported"

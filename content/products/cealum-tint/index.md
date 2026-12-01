@@ -16,6 +16,8 @@ subtitle:
   - 你的颜色。
 intro: 选一个预设，或填任意十六进制颜色，立即生效并保存。文字颜色按 WCAG 对比度自动计算而不是硬套，设置页展示对比度读数与真实气泡预览；卸载即净，不留下任何颜色残留。
 version: 0.1.0-rc.3
+icon: 💧
+iconColor: "#6f8fd4"
 weight: 50
 platformSummary: DSH Desktop（在 0.2.2-rc.5 实测）· 预发布
 supportLines:

@@ -16,6 +16,8 @@ subtitle:
   - 一眼就看见。
 intro: 常驻进度面板展示任务、阶段和最近活动；需要细节时，再打开 3D 状态球工作区。状态来自 DSH 事件，插件不额外调用模型。
 version: 2.1.13
+icon: 🪐
+iconColor: "#8b7fd4"
 weight: 20
 platformSummary: DSH 0.2.2-rc.1 至 <0.3.0 · 本机使用
 supportLines:

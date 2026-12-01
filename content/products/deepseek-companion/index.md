@@ -10,6 +10,8 @@ subtitle:
   - "就在工作台旁边。"
 intro: "用自己的 DeepSeek 网页账号，在 DSH Web 中继续对话。深度思考、搜索、图片与历史会话，都可以在熟悉的工作台里完成。"
 version: "0.1.3"
+icon: 💬
+iconColor: "#4f9d69"
 weight: 10
 summary: "在 DSH Web 中使用自己的 DeepSeek 网页账号，支持流式聊天、图片、历史与三种窗口。"
 platformSummary: "macOS · 指定版本 DSH Web · Desktop 暂未兼容"

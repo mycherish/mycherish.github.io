@@ -96,3 +96,6 @@ other = "Copied to clipboard"
 
 [cpCopyFallback]
 other = "Select all and copy"
+
+[cpDirectoryEyebrow]
+other = "Products & open source"

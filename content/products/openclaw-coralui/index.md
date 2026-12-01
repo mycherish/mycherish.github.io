@@ -16,6 +16,8 @@ subtitle:
   - 多一点直观。
 intro: 把 OpenClaw 服务管理、系统状态和日志集中到桌面界面。仓库还提供托盘与 Quick Chat 等源码功能；安装包与源码的范围在下方分别说明。
 version: 1.0.0
+icon: 🦞
+iconColor: "#4f86d9"
 weight: 40
 platformSummary: 当前下载：macOS ARM64 · 其它平台见源码说明
 supportLines:

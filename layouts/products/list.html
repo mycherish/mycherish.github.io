@@ -2,13 +2,20 @@
 {{ define "content" }}
 <link rel="stylesheet" href="{{ "css/products-directory.css" | relURL }}">
 <section class="page single special product-directory" aria-labelledby="directory-title">
-  <h1 id="directory-title" class="single-title">{{ .Title }}</h1>
-  <div class="content directory-intro">{{ .Content }}</div>
+  <header class="directory-hero">
+    <p class="directory-eyebrow">{{ i18n "cpDirectoryEyebrow" }}</p>
+    <h1 id="directory-title" class="single-title">{{ .Title }}</h1>
+    <div class="content directory-intro">{{ .Content }}</div>
+  </header>
   <div class="product-grid">
     {{ range .RegularPages.ByWeight }}
     <article class="product-item">
-      {{ with .Params.version }}<p class="product-version">{{ i18n "cpVersion" }} {{ . }}</p>{{ end }}
-      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{ $productIcon := .Params.icon }}{{ $productTint := .Params.iconColor }}
+      <div class="product-top">
+        {{ with $productIcon }}<span class="product-icon"{{ with $productTint }} style="--icon-tint: {{ . }}"{{ end }} aria-hidden="true">{{ . }}</span>{{ end }}
+        {{ with .Params.version }}<span class="product-version">{{ i18n "cpVersion" }} {{ . }}</span>{{ end }}
+      </div>
+      <h2>{{ .Title }}</h2>
       <p>{{ .Summary | plainify }}</p>
       {{ with .Params.platformSummary }}<p class="product-platform">{{ . }}</p>{{ end }}
       <a class="product-more" href="{{ .RelPermalink }}" aria-label="{{ i18n "cpLearn" }}: {{ .Title }}">{{ i18n "cpLearn" }} <span aria-hidden="true">↗</span></a>

@@ -1,6 +1,6 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const { mkdtempSync, readFileSync, existsSync, rmSync } = require("node:fs");
+const { mkdtempSync, readdirSync, readFileSync, existsSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
 const { execFileSync } = require("node:child_process");
@@ -65,7 +65,16 @@ for (const slug of products)
   });
 test("directory and search index expose products while blog archives and feeds exclude them", () => {
   const directory = html("products");
-  assert.equal((directory.match(/class="product-item"/g) || []).length, 4);
+  // 卡片数量应与实际产品数一致：避免每次新增产品都忘记改这里的硬编码
+  const productCount = readdirSync(join(site, "content/products")).filter(
+    (name) =>
+      !name.startsWith("_") &&
+      existsSync(join(site, "content/products", name, "index.md")),
+  ).length;
+  assert.equal(
+    (directory.match(/class="product-item"/g) || []).length,
+    productCount,
+  );
   const index = JSON.parse(readFileSync(join(output, "index.json"), "utf8"));
   const sitemap = readFileSync(join(output, "zh-cn/sitemap.xml"), "utf8");
   for (const slug of products) {

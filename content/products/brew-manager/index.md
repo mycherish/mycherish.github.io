@@ -18,6 +18,8 @@ subtitle:
   - 一处管理。
 intro: 查看 Homebrew 软件包和后台服务，管理 Docker 容器，再把常用服务组成一组。少记几条命令，把启动环境变成一次操作。
 version: 1.5.0
+icon: ☕
+iconColor: "#c98a3d"
 weight: 30
 platformSummary: macOS · Apple Silicon · DMG 下载
 supportLines:

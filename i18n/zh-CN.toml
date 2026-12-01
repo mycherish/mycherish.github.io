@@ -96,3 +96,6 @@ other = "已复制到剪贴板"
 
 [cpCopyFallback]
 other = "全选复制"
+
+[cpDirectoryEyebrow]
+other = "产品与开源"
