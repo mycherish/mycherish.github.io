@@ -444,6 +444,88 @@ summary:focus-visible {
   }
 }
 
+/* ---- 小游戏入口（/games/mario/ 静态页 + 介绍文章共用） ----
+   静态页本身不经过 Hugo 渲染，自带一套本地调色板；博客侧的入口只用 --ui-* token，
+   保证深浅两套主题下都与站点其它交互元素一致。
+   注：主题的 [theme=dark] .single .content a 是 (0,3,1) 权重，会盖掉单独的 .content a；
+   这里用 .single .content a.play-cta 同权重 + site-ui.css 后加载来压过它，避免深色下胶囊
+   文字被染成链接蓝。 */
+.content a.play-cta,
+.single .content a.play-cta,
+a.play-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+  padding: 12px 22px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: var(--ui-shadow-1);
+  transition:
+    transform var(--ui-fast) var(--ui-ease),
+    box-shadow var(--ui-fast) var(--ui-ease);
+}
+
+.content a.play-cta:hover,
+.single .content a.play-cta:hover,
+a.play-cta:hover {
+  color: var(--ui-on-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--ui-shadow-2);
+}
+
+.content a.play-cta:active,
+.single .content a.play-cta:active,
+a.play-cta:active {
+  transform: translateY(0);
+}
+
+.play-cta .play-cta-arrow {
+  transition: transform var(--ui-fast) var(--ui-ease);
+}
+
+.play-cta:hover .play-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* 正文里的游戏画面：圆角卡片、细边、克制阴影 */
+.content .game-shot {
+  margin: 26px 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  overflow: hidden;
+  background: var(--ui-panel);
+  box-shadow: var(--ui-shadow-1);
+}
+
+.content .game-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.content .game-shot figcaption {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-meta);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-cta,
+  .play-cta .play-cta-arrow {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 /* ---- 品牌徽标：星月宇航员（hugo 品牌 logo/favicon 配套） ---- */
 #header-desktop .header-title .logo,
 #header-mobile .header-title .logo {
