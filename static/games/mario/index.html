@@ -196,11 +196,12 @@ window.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;l
 window.addEventListener('keyup',e=>{let k=keyMap[e.code];if(k){held.delete(k);if(k==='jump')releaseJump();}});window.addEventListener('blur',()=>{releaseJump();held.clear();touchHeld.clear();document.querySelectorAll('.pressed').forEach(e=>e.classList.remove('pressed'));});
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='playing')return;b.setPointerCapture(e.pointerId);touchHeld.set(e.pointerId,b.dataset.key);b.classList.add('pressed');if(b.dataset.key==='jump')pressJump();});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const wasActive=touchHeld.has(e.pointerId);touchHeld.delete(e.pointerId);if(wasActive&&![...touchHeld.values()].includes(b.dataset.key)){b.classList.remove('pressed');if(b.dataset.key==='jump')releaseJump();}});}
 let toastTimer=0,fallbackFullscreen=false;
-function showToast(message){
+function showToast(message,duration){
  const toast=$('toast');toast.textContent=message;toast.hidden=false;
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},4600);
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},duration||4600);
 }
 function nativeFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+const isIphoneBrowser=/iPhone|iPod/.test(navigator.userAgent||'')&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 function syncFullscreenButton(){
  const active=nativeFullscreen()||document.body.classList.contains('immersive');
  const b=$('fullscreenToggle');
@@ -217,6 +218,9 @@ async function toggleFullscreen(){
    try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch{}
   }
   document.body.classList.remove('immersive');fallbackFullscreen=false;syncFullscreenButton();return;
+ }
+ if(isIphoneBrowser){
+  showToast('iPhone 的 Safari 无法在网页内隐藏地址栏：请点“分享 → 添加到主屏幕”，再从主屏幕打开，游戏即全屏运行。',7000);return;
  }
  if(matchMedia('(pointer:coarse) and (orientation:portrait)').matches){
   showToast('请先将手机旋转为横屏，再开启全屏。');return;
