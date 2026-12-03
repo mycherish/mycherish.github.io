@@ -99,3 +99,153 @@ other = "全选复制"
 
 [cpDirectoryEyebrow]
 other = "产品与开源"
+
+[gameDimensionsTagline]
+other = "穿过草甸，走进森林。"
+
+[gameDimensionsMeadow]
+other = "Meadow · 草甸世界"
+
+[gameDimensionsWoodland]
+other = "Woodland · 立体森林"
+
+[gameDimensionsProgress]
+other = "旅程 {progress}%"
+
+[gameDimensionsIntroTitle]
+other = "草甸之外"
+
+[gameDimensionsIntroText]
+other = "跨过山丘，收集金币，走进那扇古老石门。"
+
+[gameDimensionsStart]
+other = "开始冒险 →"
+
+[gameDimensionsPause]
+other = "暂停"
+
+[gameDimensionsResume]
+other = "继续冒险"
+
+[gameDimensionsPauseTitle]
+other = "歇一会儿"
+
+[gameDimensionsPauseText]
+other = "旅程已暂停。"
+
+[gameDimensionsCheckpointTitle]
+other = "重返森林"
+
+[gameDimensionsCheckpointText]
+other = "从对岸继续冒险，金币和符文进度都会保留。"
+
+[gameDimensionsLostTitle]
+other = "再试一次"
+
+[gameDimensionsForestLost]
+other = "从对岸重新出发，已收集的 {count} 枚金币和符文进度都会保留。"
+
+[gameDimensionsMeadowLost]
+other = "这一趟找到 {count} 枚金币。再从草甸起点出发吧。"
+
+[gameDimensionsRetry]
+other = "重新出发 →"
+
+[gameDimensionsWonTitle]
+other = "穿越两个世界"
+
+[gameDimensionsWonText]
+other = "你抵达了山顶传送门，共收集 {count} / {total} 枚金币。"
+
+[gameDimensionsReplay]
+other = "再玩一次 →"
+
+[gameDimensionsUnavailableTitle]
+other = "石门暂未开启"
+
+[gameDimensionsUnavailableText]
+other = "森林关卡需要 WebGL。请开启浏览器硬件加速，或换一个支持 WebGL 的浏览器。"
+
+[gameDimensionsContextLost]
+other = "图形连接已中断。重试即可重新打开森林。"
+
+[gameDimensionsLookHint]
+other = "点击画面启用鼠标视角，也可以拖动转向。"
+
+[gameDimensionsForestKeys]
+other = "WASD 移动 · 鼠标 转向 · 空格 跳跃 · Shift 奔跑 · Esc 暂停"
+
+[gameDimensionsJoystick]
+other = "移动"
+
+[gameDimensionsJump]
+other = "跳跃"
+
+[gameDimensionsSprint]
+other = "奔跑"
+
+[gameDimensionsRetryButton]
+other = "重玩本关"
+
+[gameDimensionsForestCanvas]
+other = "第一人称立体森林游戏"
+
+[gameDimensionsForestControls]
+other = "立体森林触屏控制"
+
+[gameDimensionsIntroHint]
+other = "按 Enter 开始 · 空格跳跃"
+
+[gameDimensionsEntranceText]
+other = "从森林入口继续冒险，已收集的金币会保留。"
+
+[gameDimensionsEntranceLost]
+other = "带着已收集的 {count} 枚金币，从森林入口重新出发。"
+
+[gameDimensionsCrossBridge]
+other = "穿过木桥。"
+
+[gameDimensionsLightRuinsRune]
+other = "去桥左侧的遗迹，跳上两级石台，点亮符文。"
+
+[gameDimensionsSummitLocked]
+other = "山顶门仍封闭。先去桥左侧的遗迹点亮符文。"
+
+[gameDimensionsEnterSummit]
+other = "符文已点亮，前往山顶传送门。"
+
+[gameDimensionsObjectiveComplete]
+other = "已抵达山顶传送门。"
+
+[gameDimensionsBridgeSaved]
+other = "已保存对岸检查点。"
+
+[gameDimensionsRetryCheckpoint]
+other = "从检查点重试"
+
+[gameDimensionsRetryEntrance]
+other = "从森林入口重试"
+
+[gamesTitle]
+other = "游戏"
+
+[gamesIntro]
+other = "选一款游戏，直接在浏览器里玩。"
+
+[gamesPlay]
+other = "开始游戏"
+
+[gamesEmpty]
+other = "暂无游戏。"
+
+[gamesMarioSummary]
+other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。"
+
+[gamesMarioFormat]
+other = "2D / 3D · 2 个关卡"
+
+[gamesMarioImageAlt]
+other = "Mario · Beyond Dimensions 的草甸实机画面"
+
+[gameDimensionsBackToGames]
+other = "返回游戏列表"

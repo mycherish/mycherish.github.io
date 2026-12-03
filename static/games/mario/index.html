@@ -6,23 +6,23 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<meta id="themeColor" name="theme-color" content="#F5F2EB"><title>Mario · Meadow Run</title>
-<meta name="description" content="Mario · Meadow Run：一个纯 Canvas 手写的横版草地冒险小游戏，跨过山丘、收集金币、抵达旗帜。方向键 / A D 移动，空格跳跃，手机可触屏操作。">
+<meta id="themeColor" name="theme-color" content="#F5F2EB"><title>Mario · Beyond Dimensions</title>
+<meta name="description" content="穿过草甸的石门，走进第一人称森林。收集金币，找到山顶的传送门。">
 <link rel="canonical" href="https://mycherish.github.io/games/mario/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Caelum 的博客">
-<meta property="og:title" content="Mario · Meadow Run">
-<meta property="og:description" content="纯 Canvas 手写的横版草地冒险小游戏，跨过山丘、收集金币、抵达旗帜。">
+<meta property="og:title" content="Mario · Beyond Dimensions">
+<meta property="og:description" content="一场从二维草甸到三维森林的离线冒险。">
 <meta property="og:url" content="https://mycherish.github.io/games/mario/">
 <meta property="og:image" content="https://mycherish.github.io/images/games/mario-preview.png">
 <meta property="og:image:width" content="1120">
 <meta property="og:image:height" content="490">
-<meta property="og:image:alt" content="Mario · Meadow Run 游戏画面：草甸、金币、砖块与蘑菇敌人">
+<meta property="og:image:alt" content="Mario · Beyond Dimensions 游戏画面：草甸、金币、砖块与蘑菇敌人">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mario · Meadow Run">
-<meta name="twitter:description" content="纯 Canvas 手写的横版草地冒险小游戏，跨过山丘、收集金币、抵达旗帜。">
+<meta name="twitter:title" content="Mario · Beyond Dimensions">
+<meta name="twitter:description" content="一场从二维草甸到三维森林的离线冒险。">
 <meta name="twitter:image" content="https://mycherish.github.io/images/games/mario-preview.png">
-<meta name="twitter:image:alt" content="Mario · Meadow Run 游戏画面：草甸、金币、砖块与蘑菇敌人">
+<meta name="twitter:image:alt" content="Mario · Beyond Dimensions 游戏画面：草甸、金币、砖块与蘑菇敌人">
 <style>
 :root{
   color-scheme:light;
@@ -162,16 +162,1529 @@ body.immersive .panel .hint{display:none}
   .back-link{position:absolute;z-index:7;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 12px);margin:0;height:32px;padding:0 11px;background:var(--surface-raised);font-size:11px}
 }
 body.immersive .back-link{position:absolute;z-index:7;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 12px);margin:0;height:32px;padding:0 11px;background:var(--surface-raised);font-size:11px}
+/* Offline copy of the shared control tokens from site-ui.css. */
+:root {
+  --ui-radius: 10px;
+  --ui-radius-pill: 999px;
+  --ui-fast: 0.18s;
+  --ui-ease: cubic-bezier(0.2, 0, 0.1, 1);
+  --ui-accent: #3d6335;
+  --ui-on-accent: #fff;
+  --ui-panel: #efebe0;
+  --ui-text: #23211c;
+  --ui-muted: #5f5b52;
+}
+:root[data-theme="dark"] {
+  --ui-accent: #b9d3a2;
+  --ui-on-accent: #1c2410;
+  --ui-panel: #24211a;
+  --ui-text: #edeadf;
+  --ui-muted: #b4b0a2;
+}
+[hidden] {
+  display: none !important;
+}
+.panel p,
+.panel .hint,
+.stage-top {
+  color: var(--ui-muted);
+}
+.panel .kicker,
+.stage-top strong {
+  color: var(--ui-accent);
+}
+.primary {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.primary:hover {
+  background: var(--ui-accent);
+  filter: brightness(0.93);
+}
+button:focus-visible {
+  outline-color: var(--ui-accent);
+}
+.stats {
+  gap: clamp(4px, 1vw, 10px);
+}
+#restart {
+  width: 38px;
+  padding: 0;
+}
+.viewport > canvas {
+  position: absolute;
+  inset: 0;
+}
+#woodland {
+  object-fit: fill;
+}
+#dimensionVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ui-panel);
+  opacity: 0;
+}
+.sight {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ui-on-accent);
+  border-radius: var(--ui-radius-pill);
+  box-shadow: 0 0 0 1px var(--ui-text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+body[data-chapter="woodland"] .meadow-touch,
+body:not([data-chapter="woodland"]) .forest-touch,
+body[data-mode="crossing"] .touch {
+  display: none;
+}
+.forest-touch .joystick {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-pill);
+  background: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+}
+#stickThumb {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-accent);
+  pointer-events: none;
+}
+.forest-touch > div {
+  align-items: flex-end;
+}
+.forest-touch [data-key] {
+  width: auto;
+  min-width: 58px;
+  padding-inline: 11px;
+  font: inherit;
+  font-weight: 650;
+  border-radius: var(--ui-radius);
+}
+.forest-touch .jump {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.forest-touch .jump.pressed {
+  background: var(--ui-accent);
+  filter: brightness(0.88);
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  main {
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+}
+body.immersive .touch > .joystick {
+  pointer-events: auto;
+}
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .forest-touch > .joystick {
+    pointer-events: auto;
+  }
+  .forest-touch {
+    left: calc(env(safe-area-inset-left) + 21px);
+    right: calc(env(safe-area-inset-right) + 21px);
+  }
+}
+body[data-chapter="woodland"] .stage-top {
+  font: inherit;
+  color: var(--ui-text);
+}
+body[data-chapter="woodland"] #restart {
+  display: none;
+}
+.woodland-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.woodland-menu .hint {
+  width: 100%;
+}
+.checkpoint-retry {
+  color: var(--ui-text);
+  background: var(--ui-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+  padding: 8px 12px;
+}
+.checkpoint-retry:hover {
+  border-color: var(--ui-accent);
+}
+body.immersive[data-chapter="woodland"] .stage-top {
+  display: flex !important;
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 54px);
+  left: calc(env(safe-area-inset-left) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  width: fit-content;
+  height: auto;
+  padding: 5px 10px;
+  background: var(--ui-panel);
+  border: 0;
+  border-radius: var(--ui-radius);
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  body[data-chapter="woodland"] .stage-top {
+    display: flex;
+    position: absolute;
+    z-index: 1;
+    top: calc(env(safe-area-inset-top) + 52px);
+    left: calc(env(safe-area-inset-left) + 12px);
+    right: calc(env(safe-area-inset-right) + 12px);
+    width: fit-content;
+    height: auto;
+    padding: 5px 10px;
+    background: var(--ui-panel);
+    border: 0;
+    border-radius: var(--ui-radius);
+    pointer-events: none;
+  }
+}
 </style></head>
 <body data-theme="light"><main>
-<a class="back-link" href="https://mycherish.github.io/"><span aria-hidden="true">←</span> 返回 Caelum 的博客</a>
+<a class="back-link" id="backToGames" href="../"><span aria-hidden="true">←</span> <span data-copy="backToGames">返回游戏列表</span></a>
 <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> ORIGINAL ADVENTURE / 001</div>
-<header><div><h1>Mario <em>· Meadow Run</em></h1><p>穿过草甸，收集金币，抵达远方。</p></div><div class="stats"><div class="counter" aria-label="金币"><span class="coin-icon" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none"><ellipse cx="6" cy="8" rx="4.4" ry="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.2v9.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><strong id="score">00</strong><small id="total">/ 00</small></div><button class="icon-button" id="themeToggle" type="button" aria-label="切换到深色模式" title="切换到深色模式" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg></button><button class="icon-button" id="fullscreenToggle" type="button" aria-label="进入全屏" title="进入全屏" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button class="restart" id="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>重新开始</button></div></header>
-<section class="stage" aria-label="游戏"><div class="stage-top"><strong>WORLD 01 · THE MEADOW</strong><span class="progress-wrap"><span id="progressText">旅程 0%</span><span class="progress" aria-hidden="true"><i id="progressBar"></i></span></span></div><div class="viewport"><canvas id="game" width="1120" height="490" aria-label="横版草地冒险游戏"></canvas><div class="overlay" id="overlay"><div class="panel"><div class="kicker" id="kicker">CHAPTER ONE</div><h2 id="overlayTitle">去往远方。</h2><p id="overlayText">跨过山丘，收集金币，找到那面旗帜。</p><button class="primary" id="action">开始冒险 →</button><span class="hint">按 Enter 开始 · 空格跳跃</span></div></div></div></section>
-<div class="touch" aria-label="触屏控制"><div><button data-key="left" aria-label="向左">←</button><button data-key="right" aria-label="向右">→</button></div><button class="jump" data-key="jump" aria-label="跳跃">↑ <span style="font-size:12px">跳跃</span></button></div>
-<div class="bottom"><div class="keys"><kbd>←</kbd><kbd>→</kbd><span>移动</span><kbd>A</kbd><kbd>D</kbd><span>或</span><kbd>Space</kbd><span>跳跃</span><kbd>R</kbd><span>重玩</span></div><div class="footer-note">一步一步，风景自来。</div></div>
+<header><div><h1>Mario <em>· Beyond Dimensions</em></h1><p data-copy="tagline">穿过草甸，走进森林。</p></div><div class="stats"><div class="counter" aria-label="金币"><span class="coin-icon" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none"><ellipse cx="6" cy="8" rx="4.4" ry="6.4" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.2v9.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><strong id="score">00</strong><small id="total">/ 00</small></div><button class="icon-button" id="themeToggle" type="button" aria-label="切换到深色模式" title="切换到深色模式" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg></button><button class="icon-button" id="fullscreenToggle" type="button" aria-label="进入全屏" title="进入全屏" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button class="icon-button" id="pauseToggle" type="button" data-copy-label="pause">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button>
+<button class="restart" id="restart" type="button" data-copy-label="retryButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button></div></header>
+<section class="stage" aria-label="游戏"><div class="stage-top"><strong id="worldLabel">Meadow · 草甸世界</strong><span class="progress-wrap" id="meadowProgress"><span id="progressText">旅程 0%</span><span class="progress" aria-hidden="true"><i id="progressBar"></i></span></span><span id="forestObjective" role="status" hidden></span></div><div class="viewport"><canvas id="game" width="1120" height="490" aria-label="横版草地冒险游戏"></canvas><canvas id="woodland" data-copy-label="forestCanvas" hidden></canvas>
+<div id="dimensionVeil" aria-hidden="true"></div><div class="sight" id="woodlandSight" aria-hidden="true" hidden></div>
+<div class="overlay" id="overlay"><div class="panel"><div class="kicker" id="kicker">Meadow · 草甸世界</div><h2 id="overlayTitle">草甸之外</h2><p id="overlayText">跨过山丘，收集金币，走进那扇古老石门。</p><button class="primary" id="action">开始冒险 →</button><span class="hint" id="overlayHint" data-copy="introHint">按 Enter 开始 · 空格跳跃</span>
+<div class="woodland-menu" id="woodlandMenu" hidden>
+<button type="button" class="checkpoint-retry" id="checkpointRetry" data-copy="retryCheckpoint"></button>
+<span class="hint" data-copy="forestKeys"></span>
+</div></div></div></div></section>
+<div class="touch meadow-touch" aria-label="触屏控制"><div><button data-key="left" aria-label="向左">←</button><button data-key="right" aria-label="向右">→</button></div><button class="jump" data-key="jump" aria-label="跳跃">↑ <span style="font-size:12px">跳跃</span></button></div>
+<div class="touch forest-touch" role="group" data-copy-label="forestControls">
+<button type="button" class="joystick" id="joystick" data-copy-label="joystick"><span id="stickThumb"></span></button>
+<div><button type="button" data-key="sprint" data-copy="sprint">奔跑</button><button type="button" class="jump" data-key="jump" data-copy="jump">跳跃</button></div>
+</div>
+<div class="bottom"><div class="keys" id="meadowKeys"><kbd>←</kbd><kbd>→</kbd><span>移动</span><kbd>A</kbd><kbd>D</kbd><span>或</span><kbd>Space</kbd><span>跳跃</span><kbd>R</kbd><span>重玩</span></div><div class="keys" id="woodlandKeys" data-copy="forestKeys" hidden></div><div class="footer-note">一步一步，风景自来。</div></div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<!-- Game messages mirror the gameDimensions entries in i18n for direct file:// play. -->
+<script type="application/json" id="dimension-copy">
+{
+  "en": {
+    "tagline": "Through the meadow, into the woods.",
+    "backToGames": "Back to games",
+    "meadow": "Meadow · The Grasslands",
+    "woodland": "Woodland · The Forest",
+    "progress": "Journey {progress}%",
+    "introTitle": "Beyond the meadow",
+    "introText": "Cross the hills, gather coins and step through the old stone arch.",
+    "start": "Begin journey →",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseTitle": "Take a breath",
+    "pauseText": "Your journey is paused.",
+    "checkpointTitle": "Back to the woodland",
+    "checkpointText": "Continue from the far bank with your coins and rune progress.",
+    "lostTitle": "Try again",
+    "forestLost": "Try again from the far bank. Your {count} coins and rune progress are saved.",
+    "meadowLost": "You found {count} coins on this run. Start again at the meadow trailhead.",
+    "retry": "Try again →",
+    "wonTitle": "Across both worlds",
+    "wonText": "You reached the summit portal with {count} of {total} coins.",
+    "replay": "Play again →",
+    "unavailableTitle": "The gate is closed",
+    "unavailableText": "Woodland needs WebGL. Enable hardware acceleration or try another browser.",
+    "contextLost": "The graphics connection was interrupted. Try again to reopen Woodland.",
+    "lookHint": "Click the scene for mouse look, or drag to look around.",
+    "forestKeys": "WASD Move · Mouse Look · Space Jump · Shift Sprint · Esc Pause",
+    "joystick": "Move",
+    "jump": "Jump",
+    "sprint": "Sprint",
+    "retryButton": "Restart chapter",
+    "forestCanvas": "First-person Woodland game",
+    "forestControls": "Woodland touch controls",
+    "introHint": "Enter to start · Space to jump",
+    "entranceText": "Continue from the forest entrance with your coins.",
+    "entranceLost": "You found {count} coins. Try again from the forest entrance.",
+    "crossBridge": "Cross the wooden bridge.",
+    "lightRuinsRune": "Jump up the two stone platforms to light the rune in the ruins left of the bridge.",
+    "summitLocked": "The gate is sealed. Light the rune in the ruins left of the bridge.",
+    "enterSummit": "Rune lit. Enter the gate at the summit.",
+    "objectiveComplete": "Summit gate reached.",
+    "bridgeSaved": "Far-bank checkpoint saved.",
+    "retryCheckpoint": "Retry from checkpoint",
+    "retryEntrance": "Retry from forest entrance"
+  },
+  "zh-CN": {
+    "tagline": "穿过草甸，走进森林。",
+    "backToGames": "返回游戏列表",
+    "meadow": "Meadow · 草甸世界",
+    "woodland": "Woodland · 立体森林",
+    "progress": "旅程 {progress}%",
+    "introTitle": "草甸之外",
+    "introText": "跨过山丘，收集金币，走进那扇古老石门。",
+    "start": "开始冒险 →",
+    "pause": "暂停",
+    "resume": "继续冒险",
+    "pauseTitle": "歇一会儿",
+    "pauseText": "旅程已暂停。",
+    "checkpointTitle": "重返森林",
+    "checkpointText": "从对岸继续冒险，金币和符文进度都会保留。",
+    "lostTitle": "再试一次",
+    "forestLost": "从对岸重新出发，已收集的 {count} 枚金币和符文进度都会保留。",
+    "meadowLost": "这一趟找到 {count} 枚金币。再从草甸起点出发吧。",
+    "retry": "重新出发 →",
+    "wonTitle": "穿越两个世界",
+    "wonText": "你抵达了山顶传送门，共收集 {count} / {total} 枚金币。",
+    "replay": "再玩一次 →",
+    "unavailableTitle": "石门暂未开启",
+    "unavailableText": "森林关卡需要 WebGL。请开启浏览器硬件加速，或换一个支持 WebGL 的浏览器。",
+    "contextLost": "图形连接已中断。重试即可重新打开森林。",
+    "lookHint": "点击画面启用鼠标视角，也可以拖动转向。",
+    "forestKeys": "WASD 移动 · 鼠标 转向 · 空格 跳跃 · Shift 奔跑 · Esc 暂停",
+    "joystick": "移动",
+    "jump": "跳跃",
+    "sprint": "奔跑",
+    "retryButton": "重玩本关",
+    "forestCanvas": "第一人称立体森林游戏",
+    "forestControls": "立体森林触屏控制",
+    "introHint": "按 Enter 开始 · 空格跳跃",
+    "entranceText": "从森林入口继续冒险，已收集的金币会保留。",
+    "entranceLost": "带着已收集的 {count} 枚金币，从森林入口重新出发。",
+    "crossBridge": "穿过木桥。",
+    "lightRuinsRune": "去桥左侧的遗迹，跳上两级石台，点亮符文。",
+    "summitLocked": "山顶门仍封闭。先去桥左侧的遗迹点亮符文。",
+    "enterSummit": "符文已点亮，前往山顶传送门。",
+    "objectiveComplete": "已抵达山顶传送门。",
+    "bridgeSaved": "已保存对岸检查点。",
+    "retryCheckpoint": "从检查点重试",
+    "retryEntrance": "从森林入口重试"
+  }
+}
+</script>
+<script id="woodland-engine">
+"use strict";
+
+const Woodland = (() => {
+  const TILE = 2;
+  const BANK = 28;
+  const FAR_BANK = 40;
+  const WATER_Y = -0.55;
+  const RADIUS = 0.29;
+  const HEIGHT = 1.72;
+  const STEP = 0.56;
+  const GOAL = { x: 0, z: 91 };
+  const FAR_BANK_SPAWN = { x: 0, z: FAR_BANK + 2.2 };
+  const RUNE = { x: -7.65, y: 1.48, z: 47.9 };
+  const COINS = [
+    [0, 5],
+    [0, 16],
+    [-9, 19],
+    [9, 22],
+    [0, 33],
+    [-12, 35, 0.45],
+    [0, 43],
+    [9, 49],
+    [-11, 49],
+    [0, 57],
+    [-7, 67],
+    [0, 72],
+    [0, 82],
+    [0, 89],
+  ];
+  const COLORS = {
+    grass: ["8b9760", "919e67", "8a995e", "879360", "939d66", "909a62"],
+    path: ["c5b38d", "bfac82", "c8b78f"],
+    shore: ["aeaa7d", "b6ae80", "bdb286"],
+    soil: ["9b8162", "a28868", "92795b"],
+    rock: ["928f7a", "a6a28b", "b9b199", "7d826e"],
+    moss: ["687c57", "7f9060", "9fa373"],
+    leaves: ["526f51", "668057", "7d915f", "94a06c"],
+    autumn: ["9c7150", "ae8051", "c1975f", "cca46c"],
+    pine: ["455f50", "53745a", "688360", "7f936a"],
+    wood: ["886147", "a37a53", "b4895c", "ca9b6b"],
+    plaster: ["d4bf98", "c7ae88", "bba37e"],
+    roof: ["965d46", "ad6b50", "ba7858", "9e674e"],
+    flowers: ["d8a075", "e6c58a", "d6cbaa", "bd826c"],
+  };
+  const limit = (n, min, max) => Math.min(max, Math.max(min, n));
+  const hash = (x, z) =>
+    (Math.imul(x + 241, 73856093) ^ Math.imul(z + 199, 19349663)) >>> 0;
+  const swatch = (colors, index) => colors[index % colors.length];
+  const colorCache = new Map();
+  function rgb(hex) {
+    if (!colorCache.has(hex)) {
+      const number = parseInt(hex, 16);
+      colorCache.set(
+        hex,
+        [number >> 16, (number >> 8) & 255, number & 255].map(
+          (channel) => channel / 255,
+        ),
+      );
+    }
+    return colorCache.get(hex);
+  }
+
+  function terrainHeight(x, z) {
+    if (x < -34 || x >= 34 || z < -12 || z >= 104) return null;
+    if (z >= BANK && z < FAR_BANK) return null;
+    if (
+      x > 14 &&
+      z >= 20 &&
+      z < 46 &&
+      ((x - 23) / 11) ** 2 + ((z - 33) / 14) ** 2 < 1
+    )
+      return null;
+    const summit = limit(Math.floor((z - 60) / 2) * 0.47, 0, 5.64);
+    const fringe = limit((Math.abs(x) - 3) / 18, 0, 1);
+    const hills = Math.max(
+      0,
+      (Math.sin(z * 0.13 + x * 0.15) + Math.cos(x * 0.2 - z * 0.084) + 0.75) *
+        0.82,
+    );
+    return Math.round((summit + fringe * hills) / 0.47) * 0.47;
+  }
+
+  function createWorld() {
+    const vertices = [],
+      colliders = [],
+      shades = [];
+    const grid = new Map();
+    const key = (x, z) => x + 1000 * z;
+    const cell = (x, z) => grid.get(key(x, z));
+    function solid(x0, y0, z0, x1, y1, z1) {
+      const box = { x0, y0, z0, x1, y1, z1 };
+      colliders.push(box);
+      return box;
+    }
+    function face(target, corners, normal, tint, material = 0) {
+      const [r, g, b] = rgb(tint);
+      const cornerNormals = Array.isArray(normal[0]);
+      for (const i of [0, 1, 2, 0, 2, 3]) {
+        target.push(
+          ...corners[i],
+          ...(cornerNormals ? normal[i] : normal),
+          r,
+          g,
+          b,
+          material,
+        );
+      }
+    }
+    function box(
+      x,
+      y,
+      z,
+      w,
+      h,
+      d,
+      tint,
+      collision = false,
+      material = 0,
+      target = vertices,
+    ) {
+      const a = x - w / 2,
+        b = x + w / 2,
+        c = z - d / 2,
+        e = z + d / 2,
+        top = y + h;
+      face(
+        target,
+        [
+          [a, top, c],
+          [b, top, c],
+          [b, top, e],
+          [a, top, e],
+        ],
+        [0, 1, 0],
+        tint,
+        material,
+      );
+      face(
+        target,
+        [
+          [a, y, e],
+          [b, y, e],
+          [b, y, c],
+          [a, y, c],
+        ],
+        [0, -1, 0],
+        tint,
+        material,
+      );
+      face(
+        target,
+        [
+          [a, y, c],
+          [b, y, c],
+          [b, top, c],
+          [a, top, c],
+        ],
+        [0, 0, -1],
+        tint,
+        material,
+      );
+      face(
+        target,
+        [
+          [b, y, e],
+          [a, y, e],
+          [a, top, e],
+          [b, top, e],
+        ],
+        [0, 0, 1],
+        tint,
+        material,
+      );
+      face(
+        target,
+        [
+          [a, y, e],
+          [a, y, c],
+          [a, top, c],
+          [a, top, e],
+        ],
+        [-1, 0, 0],
+        tint,
+        material,
+      );
+      face(
+        target,
+        [
+          [b, y, c],
+          [b, y, e],
+          [b, top, e],
+          [b, top, c],
+        ],
+        [1, 0, 0],
+        tint,
+        material,
+      );
+      if (collision) solid(a, y, c, b, top, e);
+    }
+    function groundAt(x, z) {
+      return cell(Math.floor(x / TILE), Math.floor(z / TILE))?.y1 ?? WATER_Y;
+    }
+    for (let iz = -6; iz < 52; iz++) {
+      for (let ix = -17; ix < 17; ix++) {
+        const x = ix * TILE,
+          z = iz * TILE,
+          y = terrainHeight(x + 1, z + 1);
+        if (y === null) continue;
+        grid.set(key(ix, iz), {
+          x0: x,
+          y0: -12,
+          z0: z,
+          x1: x + TILE,
+          y1: y,
+          z1: z + TILE,
+        });
+      }
+    }
+    for (const tile of grid.values()) {
+      const { x0: x, z0: z, y1: y } = tile;
+      const ix = x / TILE,
+        iz = z / TILE,
+        seed = hash(ix, iz);
+      const a = x + TILE,
+        b = z + TILE;
+      const north = cell(ix, iz - 1),
+        south = cell(ix, iz + 1),
+        west = cell(ix - 1, iz),
+        east = cell(ix + 1, iz);
+      const nearWater = (z >= 26 && z <= 42) || (x >= 12 && z >= 18 && z <= 48);
+      const trail =
+        (x >= -2 && x < 2) ||
+        (z >= 16 && z < 18 && x > -14 && x < 9) ||
+        (z >= 48 && z < 50 && x > -14 && x < 11);
+      face(
+        vertices,
+        [
+          [x, y, z],
+          [a, y, z],
+          [a, y, b],
+          [x, y, b],
+        ],
+        [0, 1, 0],
+        swatch(
+          trail
+            ? COLORS.path
+            : nearWater && (!north || !south || !west || !east)
+              ? COLORS.shore
+              : COLORS.grass,
+          seed,
+        ),
+      );
+      const soil = swatch(COLORS.soil, seed);
+      for (const [neighbor, c0, c1, normal] of [
+        [north, [x, z], [a, z], [0, 0, -1]],
+        [south, [a, b], [x, b], [0, 0, 1]],
+        [west, [x, b], [x, z], [-1, 0, 0]],
+        [east, [a, z], [a, b], [1, 0, 0]],
+      ]) {
+        const below = neighbor?.y1 ?? -3;
+        if (below >= y) continue;
+        const [u, v] = c0,
+          [s, t] = c1;
+        const lip = Math.max(below, y - 0.18);
+        face(
+          vertices,
+          [
+            [u, lip, v],
+            [s, lip, t],
+            [s, y, t],
+            [u, y, v],
+          ],
+          normal,
+          swatch(COLORS.moss, seed),
+        );
+        if (lip > below)
+          face(
+            vertices,
+            [
+              [u, below, v],
+              [s, below, t],
+              [s, lip, t],
+              [u, lip, v],
+            ],
+            normal,
+            soil,
+          );
+      }
+    }
+
+    // Water extends under both banks; the same mesh forms the lake on the right.
+    face(
+      vertices,
+      [
+        [-35, WATER_Y, 20],
+        [35, WATER_Y, 20],
+        [35, WATER_Y, 47],
+        [-35, WATER_Y, 47],
+      ],
+      [0, 1, 0],
+      "829b91",
+      1,
+    );
+    solid(-1.65, -0.28, BANK - 0.3, 1.65, 0.16, FAR_BANK + 0.3);
+    for (let i = 0; i < 28; i++) {
+      box(
+        0,
+        -0.03,
+        27.8 + i * 0.46,
+        3.36,
+        0.19,
+        0.438,
+        swatch(COLORS.wood, hash(i, 5)),
+      );
+    }
+    for (const x of [-1.58, 1.58]) {
+      box(x, 0.62, 34, 0.18, 0.16, 12.55, "aa8057", true);
+      for (const z of [28, 31, 34, 37, 40]) {
+        box(x, -1.7, z, 0.24, 2.62, 0.24, "82624b", true);
+        box(x, 0.92, z, 0.32, 0.09, 0.32, "c0976b");
+      }
+    }
+    for (const [x, z, height] of [
+      [-12, 29, 0.02],
+      [-13, 31.8, 0.12],
+      [-12, 35, 0.16],
+      [-11, 38, 0.05],
+    ]) {
+      box(x, -1.6, z, 1.65, 1.6 + height, 1.45, "a5a38c", true);
+      box(x + 0.32, height, z + 0.25, 0.42, 0.025, 0.38, "76885f");
+    }
+
+    function shadow(x, z, width, depth) {
+      const y = groundAt(x, z) + 0.018;
+      shades.push([x, y, z, width, depth]);
+    }
+    function tree(x, z, size, kind, seed) {
+      const y = groundAt(x, z);
+      if (y <= WATER_Y) return;
+      const trunk = size * 0.13,
+        height = size * 0.89;
+      box(x, y, z, trunk, height, trunk, swatch(COLORS.wood, seed), true);
+      for (const [dx, dz] of [
+        [-1, 0],
+        [1, 0],
+        [0, 1],
+      ]) {
+        box(
+          x + dx * trunk * 0.5,
+          y,
+          z + dz * trunk * 0.5,
+          trunk,
+          trunk * 0.37,
+          trunk,
+          "80674a",
+        );
+      }
+      const leaves =
+        kind === 0 ? COLORS.pine : kind === 1 ? COLORS.autumn : COLORS.leaves;
+      if (kind === 0) {
+        for (let i = 0; i < 4; i++) {
+          const width = size * (0.58 - i * 0.118);
+          box(
+            x,
+            y + size * (0.31 + i * 0.18),
+            z,
+            width,
+            size * 0.22,
+            width * 0.94,
+            leaves[i],
+          );
+          box(
+            x + width * 0.24,
+            y + size * (0.37 + i * 0.18),
+            z - width * 0.15,
+            width * 0.61,
+            size * 0.115,
+            width * 0.63,
+            leaves[i],
+          );
+        }
+      } else {
+        for (const [dx, dy, dz, w, h, tint] of [
+          [0, 0.58, 0, 0.59, 0.28, 0],
+          [-0.23, 0.67, 0.03, 0.43, 0.29, 1],
+          [0.23, 0.65, 0.12, 0.4, 0.24, 1],
+          [0.05, 0.71, -0.2, 0.48, 0.29, 2],
+          [-0.11, 0.87, 0.05, 0.38, 0.2, 3],
+          [0.2, 0.84, -0.11, 0.29, 0.19, 2],
+          [-0.32, 0.61, -0.17, 0.24, 0.17, 2],
+        ])
+          box(
+            x + dx * size,
+            y + dy * size,
+            z + dz * size,
+            w * size,
+            h * size,
+            w * size * 0.92,
+            leaves[tint],
+          );
+      }
+      shadow(x + 0.28, z + 0.35, size * 0.47, size * 0.41);
+    }
+
+    const landmarks = [
+      [-5, 4, 6.5, 2],
+      [5, 8, 5.8, 1],
+      [-8, 9, 5.1, 0],
+      [8, 13, 5.8, 2],
+      [-5.5, 22, 5.4, 1],
+      [5.5, 25, 5.8, 2],
+      [-5.8, 44, 6.1, 2],
+      [6, 43.5, 6.2, 1],
+      [5, 57, 6.8, 2],
+      [-5, 61, 6.3, 1],
+      [-5, 76, 5.7, 0],
+      [6, 79, 6.5, 0],
+    ];
+    landmarks.forEach(([x, z, size, kind], i) => tree(x, z, size, kind, i));
+    for (let iz = -1; iz < 18; iz++) {
+      for (let ix = -5; ix < 6; ix++) {
+        const n = hash(ix, iz),
+          x = ix * 6.2 + ((n % 17) - 8) * 0.21,
+          z = 4 + iz * 5.7 + ((n % 13) - 6) * 0.22;
+        if (
+          n % 9 > 5 ||
+          Math.abs(x) < 9 ||
+          (x > 4 && x < 16 && z > 15 && z < 28) ||
+          (x < -4 && x > -16 && z > 43 && z < 54) ||
+          (z > 82 && Math.abs(x) < 14)
+        )
+          continue;
+        tree(x, z, 3.8 + (n % 27) / 10, n % 5 < 3 ? 0 : 2, n);
+      }
+    }
+
+    // The cabin's walls have a real doorway and its roof is assembled from shingles.
+    const cabinX = 10,
+      cabinZ = 24,
+      cabinY = groundAt(cabinX, cabinZ);
+    box(cabinX, cabinY - 0.45, cabinZ, 6.2, 0.52, 5.1, "a3997e", true);
+    box(cabinX, cabinY + 0.07, cabinZ + 2.3, 5.9, 2.65, 0.28, "bda583", true);
+    for (const x of [7.2, 12.8]) {
+      box(x, cabinY + 0.07, cabinZ, 0.28, 2.65, 4.6, "c8af8b", true);
+      box(x, cabinY + 0.07, cabinZ - 2.3, 0.32, 2.67, 0.33, "89674d");
+    }
+    box(8.38, cabinY + 0.07, 21.7, 2.35, 2.65, 0.3, "c7ab87", true);
+    box(11.62, cabinY + 0.07, 21.7, 2.35, 2.65, 0.3, "c7ab87", true);
+    box(10, cabinY + 2.16, 21.7, 1, 0.55, 0.3, "9c7554", true);
+    box(10, cabinY + 0.01, 21.25, 1.4, 0.16, 0.7, "af9370", true);
+    for (const x of [8.5, 11.5]) {
+      box(x, cabinY + 1.13, 21.52, 0.9, 0.88, 0.06, "82654f");
+      box(x, cabinY + 1.23, 21.48, 0.7, 0.67, 0.05, "d7bb7e", false, 2);
+      box(x, cabinY + 1.23, 21.43, 0.06, 0.68, 0.065, "916a4d");
+      box(x, cabinY + 1.51, 21.44, 0.72, 0.06, 0.06, "916a4d");
+    }
+    for (let row = 0; row < 8; row++) {
+      for (let column = 0; column < 10; column++) {
+        const y = cabinY + 2.64 + row * 0.23,
+          z = 21.19 + column * 0.62;
+        for (const sign of [-1, 1])
+          box(
+            10 + sign * (3.1 - row * 0.42),
+            y,
+            z,
+            0.55,
+            0.26,
+            0.626,
+            swatch(COLORS.roof, hash(row, column + sign)),
+          );
+      }
+    }
+    box(11.82, cabinY + 3.15, 25, 0.75, 1.6, 0.75, "8c7461");
+    box(11.82, cabinY + 4.69, 25, 0.96, 0.16, 0.96, "ac967a");
+
+    function arch(x, y, z, scale, old = false) {
+      for (const side of [-1, 1]) {
+        for (let row = 0; row < 4; row++) {
+          box(
+            x + side * scale * (1.25 - (row === 3 ? 0.13 : 0)),
+            y + row * scale * 0.67,
+            z,
+            scale * (row === 0 ? 1.02 : 0.77),
+            scale * 0.65,
+            scale * 1.16,
+            swatch(COLORS.rock, row + side + 4),
+            true,
+          );
+        }
+        box(
+          x + side * scale * 0.65,
+          y + scale * 2.62,
+          z,
+          scale * 0.85,
+          scale * 0.48,
+          scale * 1.1,
+          "aea78e",
+          true,
+        );
+        for (let level = 1; level <= 3; level++) {
+          box(
+            x + side * (1.35 + 0.09 * Math.sin(level * 3)) * scale,
+            y + level * 0.57 * scale,
+            z - 0.6 * scale,
+            0.14 * scale,
+            0.06 * scale,
+            0.035,
+            "ccb47d",
+            false,
+            old ? 0 : 7,
+          );
+        }
+      }
+      box(
+        x,
+        y + scale * 2.82,
+        z,
+        scale * 0.58,
+        scale * 0.52,
+        scale * 1.21,
+        "c0ad8c",
+        true,
+      );
+      if (!old) {
+        const a = x - 0.88 * scale,
+          b = x + 0.88 * scale,
+          low = y + 0.03,
+          high = y + 2.53 * scale;
+        face(
+          vertices,
+          [
+            [a, low, z],
+            [b, low, z],
+            [b, high, z],
+            [a, high, z],
+          ],
+          [0, 0, -1],
+          "c6ae7e",
+          3,
+        );
+      }
+    }
+    arch(-9, groundAt(-9, 49), 49.8, 1, true);
+    // Each rise is higher than an auto-step and lower than a regular jump.
+    box(RUNE.x, 0, 45.5, 3.4, 0.74, 2.2, "a6a28b", true);
+    box(RUNE.x, 0, 47.84, 3.4, RUNE.y, 2.5, "b9b199", true);
+    box(RUNE.x, RUNE.y, RUNE.z, 1.45, 0.024, 1.7, "696b58");
+    const runeStrokes = [
+      [
+        [0, -0.64],
+        [0.48, 0],
+        [0, 0.64],
+        [-0.48, 0],
+      ],
+      [
+        [-0.21, 0],
+        [0, -0.28],
+        [0.21, 0],
+        [0, 0.28],
+      ],
+    ];
+    function runeLines(points, mark) {
+      for (let i = 0; i < points.length; i++) {
+        const [x0, y0] = points[i];
+        const [x1, y1] = points[(i + 1) % points.length];
+        const scale = 0.025 / Math.hypot(x1 - x0, y1 - y0);
+        const dx = (y1 - y0) * scale,
+          dy = (x0 - x1) * scale;
+        mark([
+          [x0 + dx, y0 + dy],
+          [x1 + dx, y1 + dy],
+          [x1 - dx, y1 - dy],
+          [x0 - dx, y0 - dy],
+        ]);
+      }
+    }
+    for (const stroke of runeStrokes) {
+      runeLines(stroke, (corners) =>
+        face(
+          vertices,
+          corners.map(([x, z]) => [RUNE.x + x, RUNE.y + 0.03, RUNE.z + z]),
+          [0, 1, 0],
+          "edc77e",
+          6,
+        ),
+      );
+    }
+    // The keystone repeats the floor mark where it can be seen from the bridge.
+    runeLines(runeStrokes[0], (corners) =>
+      face(
+        vertices,
+        corners.map(([x, y]) => [-9 + x * 0.42, 3.08 + y * 0.39, 49.18]),
+        [0, 0, -1],
+        "edc77e",
+        6,
+      ),
+    );
+    arch(0, groundAt(0, GOAL.z), GOAL.z, 1.45);
+    const summitY = groundAt(0, GOAL.z);
+    const gateBarrier = solid(
+      -1.28,
+      summitY,
+      GOAL.z - 0.48,
+      1.28,
+      summitY + 3.65,
+      GOAL.z + 0.15,
+    );
+    for (const sign of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = sign * (3.1 + i * 1.05),
+          z = 91 + (i % 2) * 0.17;
+        box(
+          x,
+          summitY,
+          z,
+          1.03,
+          2.8 - i * 0.5,
+          1.45,
+          swatch(COLORS.rock, i + 1),
+          true,
+        );
+        box(
+          x,
+          summitY + 2.79 - i * 0.5,
+          z,
+          1.1,
+          0.18,
+          1.51,
+          swatch(COLORS.moss, i),
+        );
+      }
+    }
+    for (const [x, z, size] of [
+      [-10, 45, 0.8],
+      [-13, 48, 1.2],
+      [-11, 51, 0.95],
+      [5, 18, 0.7],
+      [-5, 26, 0.7],
+      [3, 47, 0.72],
+      [13, 47, 0.98],
+      [4, 68, 1.19],
+      [-4, 82, 0.85],
+    ]) {
+      const y = groundAt(x, z);
+      box(x, y, z, size, size * 0.53, size * 0.79, "9f9c86", true);
+      box(
+        x - size * 0.13,
+        y + size * 0.51,
+        z + 0.07,
+        size * 0.63,
+        size * 0.22,
+        size * 0.65,
+        "b1aa8f",
+      );
+      shadow(x + 0.24, z + 0.25, size * 1.2, size);
+    }
+    for (let i = 0; i < 1050; i++) {
+      const n = hash(i, 37),
+        x = (n % 554) / 10 - 27.7,
+        z = ((n >>> 10) % 945) / 10 - 3;
+      const y = groundAt(x, z);
+      if (
+        Math.abs(x) < 2.15 ||
+        y <= WATER_Y ||
+        (x > 6 && x < 14 && z > 20 && z < 27)
+      )
+        continue;
+      const bloom = n % 7 === 0,
+        h = 0.13 + (n % 16) * 0.023;
+      box(x, y, z, 0.055, h, 0.05, swatch(COLORS.moss, n));
+      box(x + 0.092, y, z, 0.064, h * 0.7, 0.063, swatch(COLORS.moss, n + 1));
+      if (bloom) box(x, y + h, z, 0.13, 0.09, 0.13, swatch(COLORS.flowers, n));
+    }
+    // Clusters at the trailhead and bridge frame the route without obstructing it.
+    for (const [cx, cz, tint] of [
+      [-3.8, 4.6, 0],
+      [3.6, 8.7, 2],
+      [-4.9, 14.7, 3],
+      [4.8, 19, 1],
+      [-4.2, 26.4, 1],
+      [4.7, 42.8, 0],
+      [-5.1, 51, 2],
+      [3.8, 63.5, 1],
+    ]) {
+      for (let i = 0; i < 13; i++) {
+        const seed = hash(i, Math.round(cz * 17));
+        const x = cx + ((seed % 35) - 17) * 0.059,
+          z = cz + (((seed >>> 8) % 49) - 24) * 0.059;
+        const y = groundAt(x, z),
+          h = 0.19 + (seed % 13) * 0.026;
+        box(x, y, z, 0.048, h, 0.048, "637952");
+        box(x + 0.057, y + h * 0.4, z, 0.13, 0.051, 0.066, "7c8c5f");
+        box(x, y + h, z, 0.129, 0.064, 0.125, COLORS.flowers[tint]);
+        box(x, y + h + 0.062, z, 0.054, 0.029, 0.056, "e9c17c");
+      }
+    }
+    // Voxel flecks on the trail add scale close to the player's feet.
+    for (let i = 0; i < 208; i++) {
+      const n = hash(i, 110),
+        x = (n % 330) / 100 - 1.65,
+        z = 2 + i * 0.41;
+      if (z > 27.6 && z < 40.4) continue;
+      const y = groundAt(x, z);
+      box(
+        x,
+        y,
+        z,
+        0.09 + (n % 5) * 0.024,
+        0.022,
+        0.09,
+        swatch(COLORS.path, n + 1),
+      );
+    }
+    for (const [x, y, z, w, d] of shades) {
+      face(
+        vertices,
+        [
+          [x - w / 2, y, z - d / 2],
+          [x + w / 2, y, z - d / 2],
+          [x + w / 2, y, z + d / 2],
+          [x - w / 2, y, z + d / 2],
+        ],
+        [
+          [-1, 1, -1],
+          [1, 1, -1],
+          [1, 1, 1],
+          [-1, 1, 1],
+        ],
+        "495b40",
+        4,
+      );
+    }
+    // Silhouettes behind the playable map are low-poly and progressively veiled by fog.
+    for (let i = 0; i < 15; i++) {
+      const x = -87 + i * 13,
+        z = 124 + (hash(i, 12) % 32),
+        h = 17 + (hash(i, 56) % 23);
+      const half = 15 + (hash(i, 41) % 9);
+      face(
+        vertices,
+        [
+          [x - half, -2, z],
+          [x + half, -2, z],
+          [x + 5, h - 4, z + 7],
+          [x - 3, h, z + 6],
+        ],
+        [0, 0.4, -0.9],
+        swatch(["7d8a72", "89937b", "a0a992"], i),
+        5,
+      );
+    }
+    const coinMesh = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6,
+        b = ((i + 1) * Math.PI) / 6;
+      const x0 = Math.sin(a) * 0.23,
+        x1 = Math.sin(b) * 0.23;
+      const y0 = Math.cos(a) * 0.28,
+        y1 = Math.cos(b) * 0.28;
+      face(
+        coinMesh,
+        [
+          [x0, y0, -0.055],
+          [x1, y1, -0.055],
+          [x1, y1, 0.055],
+          [x0, y0, 0.055],
+        ],
+        [Math.sin(a), Math.cos(a), 0],
+        "b98949",
+        2,
+      );
+      for (const z of [-0.055, 0.055]) {
+        face(
+          coinMesh,
+          [
+            [0, 0, z],
+            [x0, y0, z],
+            [x1, y1, z],
+            [0, 0, z],
+          ],
+          [0, 0, Math.sign(z)],
+          "e7bd68",
+          2,
+        );
+      }
+    }
+    for (const z of [-0.06, 0.06])
+      box(0, -0.12, z, 0.058, 0.24, 0.012, "a77640", false, 2, coinMesh);
+    const coins = COINS.map(([x, z, floor], id) => ({
+      x,
+      z,
+      y: (floor ?? groundAt(x, z)) + 0.97,
+      id,
+    }));
+    return {
+      cell,
+      colliders,
+      vertices,
+      coinMesh,
+      coins,
+      goal: { ...GOAL, y: summitY },
+      gateBarrier,
+      rune: RUNE,
+      farBank: {
+        ...FAR_BANK_SPAWN,
+        y: groundAt(FAR_BANK_SPAWN.x, FAR_BANK_SPAWN.z),
+      },
+    };
+  }
+
+  function createWalker(x = 0, z = 1) {
+    return {
+      x,
+      y: 0,
+      z,
+      yaw: 0,
+      pitch: 0.015,
+      vx: 0,
+      vz: 0,
+      vy: 0,
+      grounded: true,
+      gait: 0,
+    };
+  }
+
+  function standingOnRune({ rune }, walker) {
+    return (
+      walker.grounded &&
+      Math.abs(walker.y - rune.y) < 0.02 &&
+      Math.abs(walker.x - rune.x) <= 0.74 &&
+      Math.abs(walker.z - rune.z) <= 0.85
+    );
+  }
+
+  function nearby(world, x, z, gateOpen) {
+    const boxes = [];
+    for (
+      let row = Math.floor((z - RADIUS) / TILE);
+      row <= Math.floor((z + RADIUS) / TILE);
+      row++
+    ) {
+      for (
+        let col = Math.floor((x - RADIUS) / TILE);
+        col <= Math.floor((x + RADIUS) / TILE);
+        col++
+      ) {
+        const tile = world.cell(col, row);
+        if (tile) boxes.push(tile);
+      }
+    }
+    for (const box of world.colliders) {
+      if (gateOpen && box === world.gateBarrier) continue;
+      if (
+        x + RADIUS > box.x0 &&
+        x - RADIUS < box.x1 &&
+        z + RADIUS > box.z0 &&
+        z - RADIUS < box.z1
+      )
+        boxes.push(box);
+    }
+    return boxes;
+  }
+
+  function stepWalker(
+    world,
+    p,
+    { forward = 0, side = 0, sprint = false, jump = false, gateOpen = false },
+    dt,
+  ) {
+    const speed = sprint ? 7.8 : 5;
+    const length = Math.max(1, Math.hypot(forward, side));
+    const sin = Math.sin(p.yaw),
+      cos = Math.cos(p.yaw);
+    const factor = 1 - Math.exp(-dt * (p.grounded ? 15 : 7.5));
+    p.vx += (((side * cos + forward * sin) * speed) / length - p.vx) * factor;
+    p.vz += (((forward * cos - side * sin) * speed) / length - p.vz) * factor;
+    if (jump && p.grounded) {
+      p.vy = 6.45;
+      p.grounded = false;
+    }
+    for (const axis of ["x", "z"]) {
+      const next = p[axis] + p["v" + axis] * dt;
+      const order = axis === "x" ? [next, p.z] : [p.x, next];
+      const boxes = nearby(world, ...order, gateOpen);
+      let floor = p.y;
+      if (p.grounded) {
+        for (const b of boxes)
+          if (b.y1 > floor && b.y1 <= p.y + STEP) floor = b.y1;
+      }
+      if (
+        boxes.some(
+          (b) => floor < b.y1 - 0.0001 && floor + HEIGHT > b.y0 + 0.0001,
+        )
+      ) {
+        p["v" + axis] = 0;
+      } else {
+        p[axis] = next;
+        p.y = floor;
+      }
+    }
+    p.vy = Math.max(-24, p.vy - 19.8 * dt);
+    let y = p.y + p.vy * dt;
+    p.grounded = false;
+    for (const b of nearby(world, p.x, p.z, gateOpen)) {
+      if (p.vy <= 0 && p.y >= b.y1 - 0.0001 && y <= b.y1) {
+        y = Math.max(y, b.y1);
+        p.grounded = true;
+      } else if (p.vy > 0 && p.y + HEIGHT <= b.y0 && y + HEIGHT >= b.y0) {
+        y = Math.min(y, b.y0 - HEIGHT);
+      }
+    }
+    if (p.grounded || y < p.y + p.vy * dt - 0.0001) p.vy = 0;
+    p.y = y;
+    p.gait += Math.hypot(p.vx, p.vz) * dt * 2.6;
+  }
+
+  function createRenderer(canvas) {
+    const gl = canvas.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      powerPreference: "default",
+    });
+    if (!gl) throw new Error("WebGL unavailable");
+
+    const world = createWorld();
+    const projection = `
+      uniform vec3 eye, right, up, forward;
+      uniform vec2 lens;
+    `;
+    const atmosphere = `
+      uniform float night;
+      vec3 sky(vec3 d) {
+        vec3 haze = mix(vec3(.88,.85,.73), vec3(.33,.40,.37), night);
+        vec3 zenith = mix(vec3(.68,.77,.72), vec3(.12,.19,.19), night);
+        vec3 base = mix(haze, zenith, smoothstep(-.02,.72,d.y));
+        vec3 sun = normalize(vec3(-.43,.24,.87));
+        float glint = max(dot(d,sun),0.0);
+        vec3 glow = mix(vec3(.98,.89,.67), vec3(.76,.75,.60), night);
+        vec3 lit = mix(base,glow,pow(glint,25.0)*.24 + smoothstep(.998,.9997,glint)*(.79-night*.39));
+        float cloud = sin(d.x*15.0+d.z*4.0)*.65 + sin(d.x*26.0-d.z*10.0)*.35;
+        float wisps = smoothstep(.14,.20,d.y) * (1.-smoothstep(.20,.28,d.y));
+        return mix(lit,mix(vec3(.95,.90,.77),vec3(.43,.48,.44),night),
+          wisps*smoothstep(.14,.92,cloud)*.36);
+      }
+    `;
+    function program(vertex, fragment, attributes, uniforms) {
+      const handle = gl.createProgram();
+      const shaders = [
+        [gl.VERTEX_SHADER, vertex],
+        [gl.FRAGMENT_SHADER, fragment],
+      ].map(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(handle, shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(log);
+        }
+        return shader;
+      });
+      gl.linkProgram(handle);
+      for (const shader of shaders) gl.deleteShader(shader);
+      if (!gl.getProgramParameter(handle, gl.LINK_STATUS))
+        throw new Error(gl.getProgramInfoLog(handle));
+      return {
+        handle,
+        attributes: attributes.map((name) =>
+          gl.getAttribLocation(handle, name),
+        ),
+        uniforms: Object.fromEntries(
+          uniforms.map((name) => [name, gl.getUniformLocation(handle, name)]),
+        ),
+      };
+    }
+    const viewNames = ["eye", "right", "up", "forward", "lens", "night"];
+    const backdrop = program(
+      `
+      precision mediump float;
+      attribute vec2 position;
+      varying vec2 screen;
+      void main() { screen=position; gl_Position=vec4(position,0.,1.); }
+    `,
+      `
+      precision mediump float;
+      varying vec2 screen;
+      ${projection}
+      ${atmosphere}
+      void main() {
+        vec3 dir = normalize(forward + right * screen.x / lens.x + up * screen.y / lens.y);
+        gl_FragColor = vec4(sky(dir), 1.);
+      }
+    `,
+      ["position"],
+      viewNames,
+    );
+    const scene = program(
+      `
+      precision mediump float;
+      attribute vec3 position, normal, tint;
+      attribute float material;
+      ${projection}
+      uniform vec3 offset;
+      uniform vec2 rotation;
+      varying vec3 location, n, color;
+      varying float kind;
+      void main() {
+        mat2 spin = mat2(rotation.x,rotation.y,-rotation.y,rotation.x);
+        location = position + offset;
+        location.xz = spin * position.xz + offset.xz;
+        n = normal;
+        n.xz = spin * normal.xz;
+        color = tint;
+        kind = material;
+        vec3 d = location - eye;
+        float z = dot(d, forward);
+        gl_Position = vec4(dot(d,right)*lens.x,dot(d,up)*lens.y,z*1.0007-.125,z);
+      }
+    `,
+      `
+      precision mediump float;
+      ${projection}
+      ${atmosphere}
+      uniform float time, gateOpen;
+      varying vec3 location, n, color;
+      varying float kind;
+      void main() {
+        vec3 delta = location-eye;
+        float dist = length(delta);
+        vec3 light = normalize(vec3(-.46,.75,-.42));
+        float direct = max(dot(n,light),0.);
+        vec3 base = color*(.74+.39*direct);
+        vec3 grainCell = floor(location*19.0 + n*0.031);
+        float grain = fract(sin(dot(grainCell,vec3(.71,1.27,1.53)))*213.87)-.5;
+        base += grain*.042*(1.-smoothstep(9.,32.,dist));
+        base = mix(base,base*vec3(.43,.56,.54)+vec3(.02,.025,.02),night);
+        float alpha = 1.;
+        if (kind > .5 && kind < 1.5) {
+          float ripple=sin(location.z*5. + sin(location.x*1.2) - time*1.5) * sin(location.x*1.7+time);
+          float gleam=pow(max(0.,ripple),7.);
+          base += vec3(.18,.15,.12)*gleam*(1.-night*.55);
+        } else if (kind > 1.5 && kind < 2.5) {
+          base = mix(base,color, .69);
+        } else if (kind > 2.5 && kind < 3.5) {
+          float current=sin(location.y*2.4+location.x*1.6-time*1.9)*.055;
+          base=mix(vec3(.64,.57,.38),vec3(.45,.47,.31),night)+current;
+          float strand=pow(max(0.,sin(location.x*12.0+sin(location.y*4.0-time))),12.);
+          base+=vec3(.15,.12,.08)*strand;
+          vec2 joints = fract(vec2(location.x*1.4+floor(location.y*2.7)*.5, location.y*2.7));
+          float seam = smoothstep(.02,.055,min(joints.x,joints.y));
+          vec3 door = mix(vec3(.28,.28,.24),vec3(.19,.22,.20),night)*(.75+seam*.25);
+          base = mix(door,base,gateOpen);
+        } else if (kind > 3.5 && kind < 4.5) {
+          alpha=.36*(1.0-smoothstep(.18,1.,length(n.xz)));
+        } else if (kind > 5.5 && kind < 6.5) {
+          base = mix(vec3(.95,.72,.32),vec3(.79,.92,.55),gateOpen);
+        } else if (kind > 6.5) {
+          base = mix(base*.6,color,gateOpen);
+        }
+        float fog = smoothstep(18.,142.,dist)*.9;
+        if (kind > 4.5) fog = min(.8, fog);
+        gl_FragColor = vec4(mix(base,sky(normalize(delta)),fog),alpha);
+      }
+    `,
+      ["position", "normal", "tint", "material"],
+      [...viewNames, "time", "gateOpen", "offset", "rotation"],
+    );
+    function upload(values) {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
+      return buffer;
+    }
+    const backgroundBuffer = upload([-1, -1, 3, -1, -1, 3]);
+    const worldBuffer = upload(world.vertices);
+    const coinBuffer = upload(world.coinMesh);
+    const worldCount = world.vertices.length / 10,
+      coinCount = world.coinMesh.length / 10;
+    // Keep collision data after uploading the immutable geometry to the GPU.
+    delete world.vertices;
+    delete world.coinMesh;
+    let width = 0,
+      height = 0,
+      zoom = 1;
+
+    function resize() {
+      const cssWidth = canvas.clientWidth,
+        cssHeight = canvas.clientHeight;
+      if (!cssWidth || !cssHeight) return false;
+      const mobile = matchMedia("(pointer: coarse)").matches;
+      const ratio = Math.min(
+        devicePixelRatio || 1,
+        mobile ? 1.25 : 1.6,
+        Math.sqrt((mobile ? 410000 : 1250000) / (cssWidth * cssHeight)),
+      );
+      width = Math.max(1, Math.round(cssWidth * ratio));
+      height = Math.max(1, Math.round(cssHeight * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      return true;
+    }
+    function applyView(target, eye, heading, tilt, night) {
+      const { uniforms: u } = target;
+      const s = Math.sin(heading),
+        c = Math.cos(heading);
+      const sp = Math.sin(tilt),
+        cp = Math.cos(tilt);
+      const aspect = width / height;
+      gl.useProgram(target.handle);
+      gl.uniform3fv(u.eye, eye);
+      gl.uniform3f(u.forward, s * cp, sp, c * cp);
+      gl.uniform3f(u.right, c, 0, -s);
+      gl.uniform3f(u.up, -s * sp, cp, -c * sp);
+      gl.uniform2f(
+        u.lens,
+        zoom * (aspect < 1.65 ? 1.08 : 1.4 / aspect),
+        zoom * (aspect < 1.65 ? aspect * 1.08 : 1.4),
+      );
+      gl.uniform1f(u.night, night);
+    }
+    function bindGeometry(buffer) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      scene.attributes.forEach((location, index) => {
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(
+          location,
+          index === 3 ? 1 : 3,
+          gl.FLOAT,
+          false,
+          40,
+          index * 12,
+        );
+      });
+    }
+    function draw(
+      p,
+      {
+        dark,
+        time,
+        taken,
+        gateOpen,
+        arrival = 1,
+        pullback = 0,
+        reduceMotion = false,
+      },
+    ) {
+      if (gl.isContextLost() || !resize()) return;
+      zoom = 1 + (1 - arrival) * 0.48;
+      const bob =
+        reduceMotion || !p.grounded
+          ? 0
+          : Math.sin(p.gait) * Math.min(0.032, Math.hypot(p.vx, p.vz) * 0.006);
+      const eye = [
+        p.x,
+        p.y + 1.61 + bob + (1 - arrival) * 0.48 + pullback * 0.6,
+        p.z - (1 - arrival) * 1.35 - pullback * 5.8,
+      ];
+      const tilt = p.pitch - (1 - arrival) * 0.12;
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      applyView(backdrop, eye, p.yaw, tilt, Number(dark));
+      const position = backdrop.attributes[0];
+      gl.bindBuffer(gl.ARRAY_BUFFER, backgroundBuffer);
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      applyView(scene, eye, p.yaw, tilt, Number(dark));
+      const { uniforms: u } = scene;
+      gl.uniform1f(u.time, reduceMotion ? 0 : time);
+      gl.uniform1f(u.gateOpen, Number(gateOpen));
+      gl.uniform3f(u.offset, 0, 0, 0);
+      gl.uniform2f(u.rotation, 1, 0);
+      bindGeometry(worldBuffer);
+      gl.drawArrays(gl.TRIANGLES, 0, worldCount);
+      bindGeometry(coinBuffer);
+      for (const coin of world.coins) {
+        if (taken.has(coin.id) || Math.hypot(coin.x - p.x, coin.z - p.z) > 49)
+          continue;
+        const phase = reduceMotion ? coin.id : time * 1.9 + coin.id;
+        gl.uniform3f(u.offset, coin.x, coin.y + Math.sin(phase) * 0.1, coin.z);
+        gl.uniform2f(u.rotation, Math.cos(phase), Math.sin(phase));
+        gl.drawArrays(gl.TRIANGLES, 0, coinCount);
+      }
+      scene.attributes.forEach((location) =>
+        gl.disableVertexAttribArray(location),
+      );
+    }
+    return { world, draw };
+  }
+
+  return {
+    createWorld,
+    createWalker,
+    stepWalker,
+    standingOnRune,
+    createRenderer,
+    coinCount: COINS.length,
+  };
+})();
+</script>
 <script>
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const W=1120,H=490,G=398,END=3400,WORLD=3650;
@@ -187,16 +1700,677 @@ const blocks=[{x:330,y:307,w:144,h:27,type:'brick'},{x:590,y:345,w:92,h:53,type:
 const coinSeeds=[[185,350],[235,350],[285,350],[350,268],[402,268],[454,268],[633,307],[790,340],[860,285],[925,285],[1010,340],[1150,264],[1202,264],[1254,264],[1375,350],[1510,297],[1640,263],[1790,280],[1855,280],[1950,350],[2090,265],[2142,265],[2194,265],[2310,350],[2432,301],[2555,263],[2710,280],[2775,280],[2875,350],[2997,306],[3061,271],[3125,236],[3260,350]];
 const enemySeeds=[{x:510,min:477,max:575},{x:1310,min:1284,max:1445},{x:2225,min:2220,max:2365},{x:3200,min:3170,max:3320}];
 const solids=[...ground.map(([x,r])=>({x,y:G,w:r-x,h:130,type:'ground'})),...blocks];
-let p,coins,enemies,mode='ready',camera=0,t=0,score=0,particles=[],floaters=[],ripples=[],jumpBuffer=0,coyote=0,cleared=0,shake=0;const held=new Set(),touchHeld=new Map();
-function reset(start=false){p={x:78,y:G-42,w:30,h:42,vx:0,vy:0,grounded:true,face:1,walk:0,squash:0,stretch:0,jumpFrames:0};coins=coinSeeds.map(([x,y])=>({x,y,taken:false}));enemies=enemySeeds.map(e=>({...e,y:G-26,w:34,h:26,dir:-1,dead:false,squash:0}));camera=0;score=0;cleared=0;particles=[];floaters=[];ripples=[];shake=0;held.clear();touchHeld.clear();document.querySelectorAll('.pressed').forEach(e=>e.classList.remove('pressed'));jumpBuffer=0;coyote=0;mode=start?'playing':'ready';updateHUD();showOverlay();}
-function updateHUD(){ $('score').textContent=String(score).padStart(2,'0');$('total').textContent='/ '+coins.length;let progress=mode==='won'?100:Math.max(0,Math.min(99,Math.round((p.x-78)/(END-78)*100)));$('progressText').textContent='旅程 '+progress+'%';$('progressBar').style.width=progress+'%';}
-function showOverlay(){overlay.hidden=mode==='playing';let data={ready:['A LITTLE ADVENTURE','去往远方。','跨过山丘，收集金币，找到那面旗帜。','开始冒险 →'],lost:['ONE MORE TRY','再试一次。',`已收集 ${score} 枚金币。每次出发，都是新的机会。`,'重新出发 →'],won:['JOURNEY COMPLETE','旅程完成。',`你抵达了终点，收集了 ${score} / ${coins.length} 枚金币！`,'再玩一次 →']}[mode];if(data){['kicker','overlayTitle','overlayText'].forEach((id,i)=>$(id).textContent=data[i]);action.textContent=data[3];}}
-function finish(status){mode=status;shake=0;held.clear();touchHeld.clear();document.querySelectorAll('.pressed').forEach(e=>e.classList.remove('pressed'));updateHUD();showOverlay();}
-const down=k=>held.has(k)||[...touchHeld.values()].includes(k);function pressJump(){jumpBuffer=8;}function releaseJump(){if(p&&p.vy<-4)p.vy*=.56;}
-const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
-window.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;let k=keyMap[e.code];if(k){if(e.code==='Space'&&e.target instanceof HTMLButtonElement&&mode!=='playing')return;e.preventDefault();if(mode==='playing'){if(k==='jump'&&!held.has(k))pressJump();held.add(k);}else if(mode==='ready'&&k==='jump'){reset(true);held.add(k);pressJump();}}else if(e.code==='KeyR'){e.preventDefault();reset(true);}else if(e.code==='Enter'&&mode!=='playing'&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();reset(true);}});
-window.addEventListener('keyup',e=>{let k=keyMap[e.code];if(k){held.delete(k);if(k==='jump')releaseJump();}});window.addEventListener('blur',()=>{releaseJump();held.clear();touchHeld.clear();document.querySelectorAll('.pressed').forEach(e=>e.classList.remove('pressed'));});
-for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='playing')return;b.setPointerCapture(e.pointerId);touchHeld.set(e.pointerId,b.dataset.key);b.classList.add('pressed');if(b.dataset.key==='jump')pressJump();});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const wasActive=touchHeld.has(e.pointerId);touchHeld.delete(e.pointerId);if(wasActive&&![...touchHeld.values()].includes(b.dataset.key)){b.classList.remove('pressed');if(b.dataset.key==='jump')releaseJump();}});}
+let p,coins,enemies,mode='ready',camera=0,t=0,score=0,particles=[],floaters=[],ripples=[],jumpBuffer=0,coyote=0,shake=0;const held=new Map(),touchHeld=new Map();
+function reset(start=false){p={x:78,y:G-42,w:30,h:42,vx:0,vy:0,grounded:true,face:1,walk:0,squash:0,stretch:0,jumpFrames:0};coins=coinSeeds.map(([x,y])=>({x,y,taken:false}));enemies=enemySeeds.map(e=>({...e,y:G-26,w:34,h:26,dir:-1,dead:false,squash:0}));camera=0;score=0;particles=[];floaters=[];ripples=[];shake=0;clearInput();jumpBuffer=0;coyote=0;mode=start?'playing':'ready';updateHUD();showOverlay();}
+/* Campaign state, local checkpoint and shared presentation. */
+const forestCanvas = $("woodland");
+const veil = $("dimensionVeil");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const coarsePointer = matchMedia("(pointer: coarse)");
+const messages = JSON.parse($("dimension-copy").textContent);
+const language =
+  new URLSearchParams(location.search).get("lang") ||
+  (navigator.language?.toLowerCase().startsWith("zh") ? "zh-CN" : "en");
+const copy = messages[language] || messages["en"];
+const word = (key, fields = {}) =>
+  copy[key].replace(/\{(\w+)\}/g, (_, name) => fields[name] ?? "");
+const saveKey = "beyond-dimensions-v1";
+const forestTotal = Woodland.coinCount;
+const campaignTotal = coinSeeds.length + forestTotal;
+let chapter = "meadow",
+  renderer = null,
+  walker = null,
+  savedMeadow = 0;
+let bridgeReached = false,
+  runeLit = false,
+  atLockedGate = false;
+let forestCoins = new Set(),
+  transition = null,
+  woodlandJump = 0,
+  webglLost = false;
+let lastHUD = "",
+  ending = 0;
+
+document.documentElement.lang = language === "zh-CN" ? language : "en";
+const gamesDirectory = new URL(
+  location.protocol === "file:" ? "https://mycherish.github.io/games/" : "../",
+  location.href,
+);
+$("backToGames").href = language === "en" ? new URL("../en/games/", gamesDirectory).href : gamesDirectory.href;
+for (const node of document.querySelectorAll("[data-copy]"))
+  node.textContent = word(node.dataset.copy);
+for (const node of document.querySelectorAll("[data-copy-label]")) {
+  const label = word(node.dataset.copyLabel);
+  node.setAttribute("aria-label", label);
+  if (node.tagName === "BUTTON") node.title = label;
+}
+
+const checkpoint = {
+  read() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(saveKey));
+      if (
+        saved?.version !== 1 ||
+        !Number.isInteger(saved.meadow) ||
+        !Array.isArray(saved.coins)
+      )
+        return null;
+      return {
+        meadow: clamp(saved.meadow, 0, coinSeeds.length),
+        coins: new Set(
+          saved.coins.filter(
+            (id) => Number.isInteger(id) && id >= 0 && id < forestTotal,
+          ),
+        ),
+        bridgeReached:
+          saved.bridgeReached === true ||
+          saved.runeLit === true ||
+          saved.won === true,
+        runeLit: saved.runeLit === true || saved.won === true,
+        won: saved.won === true,
+      };
+    } catch {
+      return null;
+    }
+  },
+  write() {
+    try {
+      localStorage.setItem(
+        saveKey,
+        JSON.stringify({
+          version: 1,
+          meadow: savedMeadow,
+          coins: [...forestCoins],
+          bridgeReached,
+          runeLit,
+          won: mode === "won",
+        }),
+      );
+    } catch {
+      /* Storage can be disabled for local documents or private sessions. */
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(saveKey);
+    } catch {
+      /* Storage is optional. */
+    }
+  },
+};
+
+const audio = {
+  context: null,
+  enable() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      this.context ||= new Audio();
+      if (this.context.state === "suspended")
+        this.context.resume().catch(() => {});
+    } catch {
+      /* Silent mode when audio is unavailable. */
+    }
+  },
+  play(cue) {
+    const ctx = this.context;
+    if (ctx?.state !== "running") return;
+    const notes = {
+      coin: [660, 880],
+      gate: [196, 294, 392],
+      finish: [392, 494, 587, 784],
+      rune: [494, 740],
+    }[cue];
+    notes.forEach((note, index) => {
+      const short = cue === "coin" || cue === "rune";
+      const start = ctx.currentTime + index * (short ? 0.045 : 0.13);
+      const end = start + (short ? 0.14 : 0.42);
+      const voice = ctx.createOscillator(),
+        gain = ctx.createGain();
+      voice.type = "sine";
+      voice.frequency.value = note;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(
+        cue === "coin" ? 0.065 : 0.045,
+        start + 0.025,
+      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      voice.connect(gain);
+      gain.connect(ctx.destination);
+      voice.start(start);
+      voice.stop(end);
+    });
+  },
+};
+
+function updateHUD() {
+  const woodland = chapter === "woodland";
+  const count = woodland ? savedMeadow + forestCoins.size : score;
+  const progress = woodland
+    ? null
+    : clamp(Math.floor(((p.x - 78) / (END - 78)) * 50), 0, 50);
+  let objective = "crossBridge";
+  if (mode === "won") objective = "objectiveComplete";
+  else if (runeLit) objective = "enterSummit";
+  else if (atLockedGate) objective = "summitLocked";
+  else if (bridgeReached) objective = "lightRuinsRune";
+  const next = woodland
+    ? [count, objective].join(":")
+    : [count, progress].join(":");
+  if (next === lastHUD) return;
+  lastHUD = next;
+  $("score").textContent = String(count).padStart(2, "0");
+  $("total").textContent = "/ " + campaignTotal;
+  if (woodland) {
+    const goalLine = $("forestObjective");
+    const message = word(objective);
+    if (goalLine.textContent !== message) goalLine.textContent = message;
+  } else {
+    $("progressText").textContent = word("progress", { progress });
+    $("progressBar").style.width = progress + "%";
+  }
+}
+
+function syncChapter() {
+  const woodland = chapter === "woodland";
+  document.body.dataset.chapter = chapter;
+  document.body.dataset.mode = mode;
+  canvas.hidden = woodland;
+  forestCanvas.hidden = !woodland;
+  $("worldLabel").hidden = woodland;
+  $("meadowProgress").hidden = woodland;
+  $("forestObjective").hidden = !woodland;
+  const pauseButton = $("pauseToggle");
+  const menu = $("woodlandMenu");
+  menu.hidden = !woodland || mode !== "paused";
+  for (const id of ["themeToggle", "fullscreenToggle"]) {
+    const button = $(id);
+    const parent = woodland ? menu : pauseButton.parentElement;
+    if (button.parentElement !== parent)
+      parent.insertBefore(
+        button,
+        woodland ? menu.querySelector(".hint") : pauseButton,
+      );
+  }
+  $("checkpointRetry").textContent = word(
+    bridgeReached ? "retryCheckpoint" : "retryEntrance",
+  );
+  $("meadowKeys").hidden = woodland;
+  $("woodlandKeys").hidden = !woodland;
+  $("woodlandSight").hidden = !woodland || mode !== "playing";
+  $("pauseToggle").disabled = !["playing", "paused"].includes(mode);
+  const label = word(mode === "paused" ? "resume" : "pause");
+  $("pauseToggle").title = label;
+  $("pauseToggle").setAttribute("aria-label", label);
+}
+
+function showOverlay() {
+  syncChapter();
+  overlay.hidden = mode === "playing" || mode === "crossing";
+  if (overlay.hidden) return;
+  const keys = {
+    ready: ["meadow", "introTitle", "introText", "start"],
+    paused: [chapter, "pauseTitle", "pauseText", "resume"],
+    checkpoint: [
+      "woodland",
+      "checkpointTitle",
+      bridgeReached ? "checkpointText" : "entranceText",
+      "resume",
+    ],
+    lost: [
+      chapter,
+      "lostTitle",
+      chapter === "woodland"
+        ? bridgeReached
+          ? "forestLost"
+          : "entranceLost"
+        : "meadowLost",
+      "retry",
+    ],
+    won: ["woodland", "wonTitle", "wonText", "replay"],
+    unavailable: [
+      "woodland",
+      "unavailableTitle",
+      webglLost ? "contextLost" : "unavailableText",
+      "retry",
+    ],
+  }[mode];
+  const fields = {
+    count: chapter === "woodland" ? savedMeadow + forestCoins.size : score,
+    total: campaignTotal,
+  };
+  for (const [i, id] of [
+    "kicker",
+    "overlayTitle",
+    "overlayText",
+    "action",
+  ].entries()) {
+    $(id).textContent = word(keys[i], fields);
+  }
+  $("overlayHint").hidden = mode !== "ready";
+}
+
+function finish(status) {
+  mode = status;
+  shake = 0;
+  clearInput();
+  if (document.pointerLockElement === forestCanvas)
+    document.exitPointerLock?.();
+  updateHUD();
+  showOverlay();
+  if (status === "won") {
+    audio.play("finish");
+    checkpoint.write();
+  }
+}
+function pause() {
+  if (mode === "playing") finish("paused");
+  else if (mode === "paused") {
+    mode = "playing";
+    showOverlay();
+  }
+}
+function getRenderer() {
+  if (!renderer && !webglLost) {
+    try {
+      renderer = Woodland.createRenderer(forestCanvas);
+    } catch (error) {
+      console.warn("Woodland renderer unavailable", error);
+    }
+  }
+  return renderer;
+}
+function forestSpawn() {
+  if (!bridgeReached) return Woodland.createWalker();
+  const { x, y, z } = renderer.world.farBank;
+  return Object.assign(Woodland.createWalker(x, z), { y });
+}
+function retryForest() {
+  if (!getRenderer()) {
+    finish("unavailable");
+    return;
+  }
+  walker = forestSpawn();
+  atLockedGate = false;
+  ending = 0;
+  mode = "playing";
+  clearInput();
+  showOverlay();
+  updateHUD();
+}
+function restartChapter() {
+  audio.enable();
+  if (mode === "crossing") return;
+  if (mode === "won") {
+    checkpoint.clear();
+    chapter = "meadow";
+    savedMeadow = 0;
+    forestCoins.clear();
+    bridgeReached = runeLit = atLockedGate = false;
+    reset(true);
+  } else if (chapter === "woodland") retryForest();
+  else reset(true);
+}
+function activate() {
+  audio.enable();
+  if (mode === "paused") pause();
+  else if (mode === "unavailable" && chapter === "meadow") beginCrossing();
+  else if (mode !== "playing" && mode !== "crossing") restartChapter();
+  action.blur();
+}
+
+function beginCrossing() {
+  if (!getRenderer()) {
+    finish("unavailable");
+    return;
+  }
+  savedMeadow = score;
+  walker = Woodland.createWalker();
+  clearInput();
+  shake = 0;
+  transition = {
+    time: 0,
+    duration: reduceMotion.matches ? 0.36 : 1.92,
+    switched: false,
+  };
+  mode = "crossing";
+  showOverlay();
+  audio.play("gate");
+}
+const smooth = (x) => {
+  const k = clamp(x, 0, 1);
+  return k * k * (3 - 2 * k);
+};
+function drawCrossing(delta) {
+  transition.time += delta;
+  t += delta;
+  const progress = clamp(transition.time / transition.duration, 0, 1);
+  const midpoint = 0.55;
+  const before = progress < midpoint;
+  const portion = before
+    ? progress / midpoint
+    : (progress - midpoint) / (1 - midpoint);
+  veil.style.opacity = String(
+    before ? smooth((portion - 0.44) / 0.56) : 1 - smooth(portion / 0.8),
+  );
+  if (before) {
+    if (!reduceMotion.matches) {
+      const fit = Math.min(canvas.clientWidth / W, canvas.clientHeight / H);
+      const originX = (canvas.clientWidth - W * fit) / 2 + (END - camera) * fit;
+      const originY = (canvas.clientHeight - H * fit) / 2 + (G - 68) * fit;
+      canvas.style.transformOrigin = originX + "px " + originY + "px";
+      const ease = smooth(portion);
+      const tx = (canvas.clientWidth / 2 - originX) * ease;
+      const ty = (canvas.clientHeight / 2 - originY) * ease;
+      canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${1 + 3.7 * ease})`;
+    }
+    render(portion);
+  } else {
+    if (!transition.switched) {
+      transition.switched = true;
+      chapter = "woodland";
+      showOverlay();
+      updateHUD();
+      checkpoint.write();
+    }
+    drawWoodland(reduceMotion.matches ? 1 : smooth(portion));
+  }
+  if (progress === 1) {
+    transition = null;
+    canvas.style.transform = "";
+    veil.style.opacity = "0";
+    mode = "playing";
+    showOverlay();
+    if (!coarsePointer.matches) showToast(word("lookHint"), 4300);
+  }
+}
+
+function stepForest() {
+  if (mode !== "playing" || !walker || !renderer) return;
+  const { world } = renderer;
+  Woodland.stepWalker(
+    world,
+    walker,
+    {
+      forward: Number(down("forward")) - Number(down("back")) - stick.y,
+      side: Number(down("right")) - Number(down("left")) + stick.x,
+      sprint: down("sprint"),
+      jump: woodlandJump > 0,
+      gateOpen: runeLit,
+    },
+    1 / 60,
+  );
+  woodlandJump = walker.vy > 0 ? 0 : Math.max(0, woodlandJump - 1);
+  if (walker.y < -5.5) {
+    finish("lost");
+    return;
+  }
+  const { x, y, z } = walker;
+  if (!bridgeReached && walker.grounded && z >= world.farBank.z) {
+    bridgeReached = true;
+    checkpoint.write();
+    showToast(word("bridgeSaved"), 2100);
+  }
+  if (!runeLit && Woodland.standingOnRune(world, walker)) {
+    runeLit = true;
+    checkpoint.write();
+    audio.play("rune");
+  }
+  const { goal } = world;
+  atLockedGate =
+    !runeLit &&
+    Math.hypot(x - goal.x, z - goal.z) < 4 &&
+    Math.abs(y - goal.y) < 1.3;
+  for (const coin of world.coins) {
+    if (
+      !forestCoins.has(coin.id) &&
+      Math.hypot(coin.x - x, coin.z - z) < 0.79 &&
+      Math.abs(coin.y - y - 0.86) < 0.95
+    ) {
+      forestCoins.add(coin.id);
+      audio.play("coin");
+      checkpoint.write();
+    }
+  }
+  if (
+    runeLit &&
+    Math.abs(x - goal.x) < 0.85 &&
+    Math.abs(z - goal.z) < 0.72 &&
+    y >= goal.y - 0.34
+  )
+    finish("won");
+  updateHUD();
+}
+
+function drawWoodland(arrival = 1) {
+  if (!walker || webglLost) return;
+  renderer?.draw(walker, {
+    dark: theme === "dark",
+    time: t,
+    taken: forestCoins,
+    gateOpen: runeLit,
+    arrival,
+    pullback: mode === "won" ? smooth(ending) : 0,
+    reduceMotion: reduceMotion.matches,
+  });
+}
+forestCanvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  webglLost = true;
+  renderer = null;
+  if (mode === "crossing") {
+    transition = null;
+    canvas.style.transform = "";
+    veil.style.opacity = "0";
+  }
+  if (chapter === "woodland" || (p.x > END - 40 && mode === "crossing"))
+    finish("unavailable");
+});
+forestCanvas.addEventListener("webglcontextrestored", () => {
+  webglLost = false;
+  if (mode === "unavailable") showOverlay();
+});
+
+/* Input maps follow the active engine. Touch streams retain independent pointers. */
+const meadowKeys = {
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+  Space: "jump",
+  ArrowUp: "jump",
+  KeyW: "jump",
+};
+const forestKeys = {
+  KeyA: "left",
+  KeyD: "right",
+  KeyW: "forward",
+  KeyS: "back",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "forward",
+  ArrowDown: "back",
+  Space: "jump",
+  ShiftLeft: "sprint",
+  ShiftRight: "sprint",
+};
+const down = (key) => [...held.values(), ...touchHeld.values()].includes(key);
+const stick = { id: null, x: 0, y: 0 };
+let look = null,
+  locked = false;
+function moveStick(x = 0, y = 0) {
+  const length = Math.max(1, Math.hypot(x, y));
+  stick.x = x / length;
+  stick.y = y / length;
+  $("stickThumb").style.transform =
+    `translate(${stick.x * 24}px,${stick.y * 24}px)`;
+}
+function clearInput() {
+  held.clear();
+  touchHeld.clear();
+  stick.id = null;
+  look = null;
+  woodlandJump = 0;
+  moveStick();
+  document
+    .querySelectorAll(".pressed")
+    .forEach((node) => node.classList.remove("pressed"));
+}
+function pressJump() {
+  if (chapter === "woodland") woodlandJump = 7;
+  else jumpBuffer = 8;
+}
+function releaseJump() {
+  if (chapter === "meadow" && p && p.vy < -4) p.vy *= 0.56;
+}
+window.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const { code } = event;
+  const key = (chapter === "woodland" ? forestKeys : meadowKeys)[code];
+  if (code === "Escape") {
+    if (!event.repeat) pause();
+  } else if (code === "KeyR" && chapter === "meadow") {
+    event.preventDefault();
+    if (!event.repeat) restartChapter();
+  } else if (
+    code === "Enter" &&
+    mode !== "playing" &&
+    !(event.target instanceof HTMLButtonElement)
+  ) {
+    event.preventDefault();
+    if (!event.repeat) activate();
+  } else if (key) {
+    if (code === "Space" && event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    if (mode === "ready" && key === "jump") activate();
+    if (mode !== "playing") return;
+    if (key === "jump" && !down("jump") && !event.repeat) pressJump();
+    held.set(code, key);
+  }
+});
+window.addEventListener("keyup", ({ code }) => {
+  const key = held.get(code);
+  held.delete(code);
+  if (key === "jump" && !down("jump")) releaseJump();
+});
+window.addEventListener("blur", () => {
+  releaseJump();
+  clearInput();
+  if (mode === "playing" && chapter === "woodland") finish("paused");
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  clearInput();
+  if (mode === "playing") finish("paused");
+});
+
+const pointerEnd = ["pointerup", "pointercancel", "lostpointercapture"];
+for (const button of document.querySelectorAll("[data-key]")) {
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    if (mode !== "playing") return;
+    button.setPointerCapture(event.pointerId);
+    const key = button.dataset.key;
+    if (key === "jump" && !down("jump")) pressJump();
+    touchHeld.set(event.pointerId, key);
+    button.classList.add("pressed");
+  });
+  for (const type of pointerEnd)
+    button.addEventListener(type, ({ pointerId }) => {
+      const key = touchHeld.get(pointerId);
+      touchHeld.delete(pointerId);
+      if (key !== button.dataset.key || [...touchHeld.values()].includes(key))
+        return;
+      button.classList.remove("pressed");
+      if (key === "jump" && !down("jump")) releaseJump();
+    });
+}
+const joystick = $("joystick");
+function moveJoystick(event) {
+  if (event.pointerId !== stick.id) return;
+  const bounds = joystick.getBoundingClientRect();
+  moveStick(
+    (event.clientX - bounds.left - bounds.width / 2) / 32,
+    (event.clientY - bounds.top - bounds.height / 2) / 32,
+  );
+}
+joystick.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  if (mode !== "playing" || stick.id !== null) return;
+  stick.id = event.pointerId;
+  joystick.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+joystick.addEventListener("pointermove", moveJoystick);
+for (const type of pointerEnd)
+  joystick.addEventListener(type, ({ pointerId }) => {
+    if (pointerId !== stick.id) return;
+    stick.id = null;
+    moveStick();
+  });
+
+function turn(dx, dy, sensitivity) {
+  if (mode !== "playing" || !walker) return;
+  walker.yaw = (walker.yaw + dx * sensitivity) % (2 * Math.PI);
+  walker.pitch = clamp(walker.pitch - dy * sensitivity, -1.43, 1.43);
+}
+forestCanvas.addEventListener("pointerdown", (event) => {
+  if (mode !== "playing" || look || event.button !== 0) return;
+  const bounds = forestCanvas.getBoundingClientRect();
+  if (
+    event.pointerType === "touch" &&
+    event.clientX < bounds.left + bounds.width * 0.45
+  )
+    return;
+  look = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    type: event.pointerType,
+  };
+  forestCanvas.setPointerCapture(event.pointerId);
+  if (event.pointerType === "mouse" && !document.pointerLockElement) {
+    try {
+      forestCanvas.requestPointerLock?.()?.catch?.(() => {});
+    } catch {
+      /* Drag look stays available. */
+    }
+  }
+});
+forestCanvas.addEventListener("pointermove", (event) => {
+  if (look?.id !== event.pointerId || locked) return;
+  turn(
+    event.clientX - look.x,
+    event.clientY - look.y,
+    look.type === "touch" ? 0.006 : 0.004,
+  );
+  look.x = event.clientX;
+  look.y = event.clientY;
+});
+for (const type of pointerEnd)
+  forestCanvas.addEventListener(type, ({ pointerId }) => {
+    if (look?.id === pointerId) look = null;
+  });
+document.addEventListener("mousemove", (event) => {
+  if (locked) turn(event.movementX, event.movementY, 0.00225);
+});
+document.addEventListener("pointerlockchange", () => {
+  const wasLocked = locked;
+  locked = document.pointerLockElement === forestCanvas;
+  if (wasLocked && !locked && mode === "playing") finish("paused");
+});
+action.addEventListener("click", activate);
+$("checkpointRetry").addEventListener("click", () => {
+  if (chapter === "woodland" && mode === "paused") restartChapter();
+});
+$("restart").addEventListener("click", () => {
+  restartChapter();
+  $("restart").blur();
+});
+$("pauseToggle").addEventListener("click", () => {
+  pause();
+  $("pauseToggle").blur();
+});
 let toastTimer=0,fallbackFullscreen=false;
 function showToast(message,duration){
  const toast=$('toast');toast.textContent=message;toast.hidden=false;
@@ -248,7 +2422,6 @@ document.addEventListener('webkitfullscreenchange',()=>{if(!nativeFullscreen()&&
 document.addEventListener('contextmenu',e=>e.preventDefault(),true);
 document.addEventListener('selectstart',e=>e.preventDefault(),true);
 document.addEventListener('dragstart',e=>e.preventDefault(),true);
-action.onclick=()=>{reset(true);action.blur()};$('restart').onclick=()=>{reset(true);$('restart').blur()};
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function burst(x,y,color,n=8,kind='dust'){
  for(let i=0;i<n;i++){
@@ -280,17 +2453,17 @@ function tick(){
  }
  if(p.grounded)p.walk+=Math.abs(p.vx)*.14;
  p.squash*=.76;p.stretch*=.82;shake*=.82;
- for(const c of coins){if(!c.taken&&overlap(p,{x:c.x-11,y:c.y-13,w:22,h:26})){c.taken=true;score++;burst(c.x,c.y,'#d5a34e',10,'spark');floaters.push({x:c.x,y:c.y-14,life:38,maxLife:38,text:'+1'});}}
+ for(const c of coins){if(!c.taken&&overlap(p,{x:c.x-11,y:c.y-13,w:22,h:26})){c.taken=true;score++;audio.play('coin');burst(c.x,c.y,'#d5a34e',10,'spark');floaters.push({x:c.x,y:c.y-14,life:38,maxLife:38,text:'+1'});}}
  for(const e of enemies){
   if(e.dead){e.squash=Math.max(0,e.squash-.12);continue;}
   e.x+=e.dir*1.05;if(e.x<=e.min||e.x>=e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1;}
   if(overlap(p,e)){
-   if(oldBottom<=e.y+8&&p.vy>0){e.dead=true;e.squash=1;cleared++;p.y=e.y-p.h;p.vy=-9.1;p.stretch=1;p.squash=.18;shake=Math.max(shake,3.2);burst(e.x+17,e.y+10,'#977253',16,'leaf');ripples.push({x:e.x+17,y:e.y+24,r:5,life:20,maxLife:20});}
+   if(oldBottom<=e.y+8&&p.vy>0){e.dead=true;e.squash=1;p.y=e.y-p.h;p.vy=-9.1;p.stretch=1;p.squash=.18;shake=Math.max(shake,3.2);burst(e.x+17,e.y+10,'#977253',16,'leaf');ripples.push({x:e.x+17,y:e.y+24,r:5,life:20,maxLife:20});}
    else{finish('lost');return;}
   }
  }
  if(p.y>H+45){finish('lost');return;}
- if(p.x+p.w>=END&&p.y+p.h>G-170){finish('won');return;}
+ if (Math.abs(p.x + p.w / 2 - END) < 19 && p.y + p.h > G - 102) { beginCrossing(); return; }
  const targetCamera=clamp(p.x-W*.32,0,WORLD-W);camera+=(targetCamera-camera)*.16;if(Math.abs(targetCamera-camera)<.12)camera=targetCamera;
  updateHUD();
  for(const a of particles){a.x+=a.vx;a.y+=a.vy;a.vy+=a.kind==='dust'?.045:.055;a.rotation+=a.spin;a.life--;}
@@ -354,7 +2527,7 @@ function pipe(b){let {x,y,w,h}=b;rr(x+7,y+12,w-14,h-12,3,C.pipe,C.pipeEdge,1.7);
 function step(b){rr(b.x,b.y,b.w,b.h,3,C.step,C.stepEdge,1.3);for(let y=b.y+12;y<b.y+b.h-2;y+=24)line(b.x+5,y,b.x+b.w-5,y,C.stepSeam,1);line(b.x+4,b.y+4,b.x+b.w-4,b.y+4,C.stepHi,2);}
 function drawCoin(c){let bob=Math.sin(t*2.7+c.x*.027)*2.5,x=c.x,y=c.y+bob,spin=.24+.76*Math.abs(Math.sin(t*3.3+c.x*.017));ctx.save();ctx.translate(x,y);ctx.scale(spin,1);ellipse(0,0,9.5,12.5,C.coin,C.coinEdge,1.3);ellipse(0,0,6.3,9.5,C.coinCore,C.coinCoreEdge,.8);path(C.coinMark,null,0,()=>{ctx.moveTo(0,-6);ctx.quadraticCurveTo(1,-1,5,0);ctx.quadraticCurveTo(1,1,0,6);ctx.quadraticCurveTo(-1,1,-5,0);ctx.quadraticCurveTo(-1,-1,0,-6);});ctx.restore();}
 function enemy(e){
- const x=e.x+17,y=e.y,phase=t*8+e.x*.035,step=Math.sin(phase),bob=e.dead?0:Math.abs(step)*1.3,tilt=e.dead?0:step*.035;
+ const x=e.x+17,y=e.y,phase=t*8+e.x*.035,step=Math.sin(phase),tilt=e.dead?0:step*.035;
  ctx.save();ctx.translate(x,y+25);ctx.rotate(tilt);ctx.scale(1,1-(e.squash||0)*.82);ctx.translate(-x,-(y+25));
  ellipse(x,G-1,22,3,C.enemyShadow);
  // Little feet alternate as the creature patrols.
@@ -420,21 +2593,176 @@ function player(){
  line(-12,-38,-9,-35,C.playerCoatEdge,.8);line(11,-38,8,-35,C.playerCoatEdge,.8);
  ctx.restore();
 }
-function flag(){let x=END;rr(x-16,G-10,32,10,3,C.flagBase,C.flagBaseEdge);line(x,G-10,x,G-181,C.flagPole,4);ellipse(x,G-185,6,6,C.flagTop,C.coinEdge);path(C.flag,C.flagEdge,1.2,()=>{ctx.moveTo(x+2,G-173);ctx.bezierCurveTo(x+27,G-185+Math.sin(t*2)*4,x+42,G-157,x+73,G-170);ctx.lineTo(x+73,G-128);ctx.bezierCurveTo(x+43,G-116,x+27,G-141,x+2,G-130);ctx.closePath();});ellipse(x+35,G-151,9,9,C.flagMarkBg);path(null,C.flagMark,1.4,()=>{ctx.moveTo(x+30,G-151);ctx.lineTo(x+34,G-147);ctx.lineTo(x+41,G-156);});}
+function portal() {
+  if (END < camera - 105 || END > camera + W + 105) return;
+  const proximity = clamp(1 - Math.abs(p.x - END) / 225, 0, 1);
+  const time = reduceMotion.matches ? 0 : t;
+  ctx.save();
+  ctx.translate(END, G);
+  const arch = (w, h) => {
+    ctx.moveTo(-w, 0);
+    ctx.lineTo(-w, -h + w);
+    ctx.arc(0, -h + w, w, Math.PI, 0);
+    ctx.lineTo(w, 0);
+    ctx.closePath();
+  };
+  ellipse(5, 0, 79, 8, C.earthEdge);
+  rr(-57, -13, 114, 13, 3, C.soilHi, C.stepEdge);
+  path(C.stepEdge, C.earthEdge, 2, () => arch(51, 158));
+  ctx.save();
+  ctx.beginPath();
+  arch(34, 135);
+  ctx.clip();
+  const sky = ctx.createLinearGradient(0, -135, 0, 0);
+  sky.addColorStop(0, C.skyTop);
+  sky.addColorStop(1, C.lake);
+  ctx.fillStyle = sky;
+  ctx.fillRect(-35, -136, 70, 137);
+  ellipse(-11, -105, 8, 8, C.coinHi || C.coin);
+  path(C.ridge, null, 0, () => {
+    ctx.moveTo(-42, -48);
+    ctx.lineTo(-42, -71);
+    ctx.lineTo(-22, -86);
+    ctx.lineTo(-8, -72);
+    ctx.lineTo(9, -91);
+    ctx.lineTo(41, -65);
+    ctx.lineTo(42, 0);
+    ctx.lineTo(-42, 0);
+    ctx.closePath();
+  });
+  path(C.hill3, null, 0, () => {
+    ctx.moveTo(-40, -32);
+    ctx.lineTo(-24, -58);
+    ctx.lineTo(-8, -57);
+    ctx.lineTo(11, -64);
+    ctx.lineTo(39, -43);
+    ctx.lineTo(40, 0);
+    ctx.lineTo(-42, 0);
+    ctx.closePath();
+  });
+  path(C.soilHi, null, 0, () => {
+    ctx.moveTo(-13, 0);
+    ctx.lineTo(13, 0);
+    ctx.lineTo(5, -63);
+    ctx.lineTo(1, -63);
+    ctx.closePath();
+  });
+  for (const [x, y, size] of [
+    [-25, -12, 1],
+    [24, -16, 0.84],
+    [-14, -40, 0.57],
+    [18, -44, 0.49],
+    [-6, -59, 0.29],
+  ]) {
+    rr(x - 2 * size, y - 26 * size, 4 * size, 26 * size, 0, C.treeTrunk);
+    rr(x - 10 * size, y - 35 * size, 20 * size, 12 * size, 0, C.treeLeaf3);
+    rr(x - 7 * size, y - 42 * size, 14 * size, 12 * size, 0, C.treeLeaf1);
+    rr(x - 4 * size, y - 46 * size, 8 * size, 9 * size, 0, C.treeLeaf2);
+  }
+  if (proximity && time) {
+    ctx.globalAlpha = proximity * 0.4;
+    for (let i = 0; i < 4; i++) {
+      const y = -125 + ((time * 20 + i * 33) % 130);
+      path(null, C.lakeLine, 1.3, () => {
+        ctx.moveTo(-35, y);
+        ctx.bezierCurveTo(-13, y - 8, 14, y + 8, 35, y);
+      });
+    }
+  }
+  ctx.restore();
+  for (const side of [-1, 1]) {
+    for (let row = 0; row < 5; row++) {
+      rr(
+        side === -1 ? -51 - (row % 2) : 34,
+        -15 - row * 19,
+        17 + (row % 2),
+        17,
+        2,
+        row % 2 ? C.step : C.soilHi,
+        C.stepEdge,
+        0.85,
+      );
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI + (i * Math.PI) / 9 + 0.022,
+      b = a + Math.PI / 9 - 0.045;
+    path(i % 2 ? C.stepHi : C.step, C.stepEdge, 1, () => {
+      ctx.arc(0, -105, 51 + (i === 4 ? 5 : 0), a, b);
+      ctx.arc(0, -101, 34, b, a, true);
+      ctx.closePath();
+    });
+  }
+  for (const [x, y] of [
+    [-43, -30],
+    [42, -51],
+    [-42, -77],
+    [0, -145],
+  ]) {
+    path(null, proximity > 0.3 ? C.coin : C.stepSeam, 1.45, () => {
+      ctx.moveTo(x - 3, y);
+      ctx.lineTo(x, y - 4);
+      ctx.lineTo(x + 3, y);
+      ctx.lineTo(x, y + 4);
+      ctx.closePath();
+    });
+  }
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    path(null, C.flowerStem, 2, () => {
+      ctx.moveTo(56, -4);
+      ctx.bezierCurveTo(38, -38, 64, -64, 51, -90);
+      ctx.quadraticCurveTo(57, -117, 29, -138);
+    });
+    for (let i = 0; i < 9; i++) {
+      const x = 52 + Math.sin(i * 1.96) * 6 - Math.max(0, i - 6) * 6;
+      ellipse(
+        x + (i % 2 ? 4 : -4),
+        -20 - i * 13,
+        5.6,
+        2.55,
+        i % 2 ? C.bushHi : C.bush,
+      );
+    }
+    ctx.restore();
+  }
+  if (proximity && time) {
+    for (let i = 0; i < 16; i++) {
+      const phase = (time * 0.45 + i * 0.29) % 1;
+      ctx.globalAlpha = Math.sin(phase * Math.PI) * proximity * 0.72;
+      ellipse(
+        Math.sin(i * 2.1 + phase * 2.6) * (26 + phase * 34),
+        -10 - phase * 146,
+        1 + (i % 3) * 0.38,
+        1,
+        i % 3 ? C.coin : C.lakeLine,
+      );
+    }
+  }
+  ctx.restore();
+}
 function sign(){let x=112;line(x,G,x,G-61,C.signPole,4);rr(x-32,G-72,65,28,3,C.sign,C.signEdge,1.1);ctx.fillStyle=C.signText;ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('GO EAST →',x,G-54);}
 function foreground(){
  // A restrained near-camera layer frames the bottom edge and reinforces depth.
  ctx.save();ctx.translate(-camera*.92,0);for(const x of [155,535,925,1295,1685,2075,2475,2865,3265]){if(x<camera-80||x>camera+W+80)continue;for(let i=0;i<4;i++){let xx=x+i*7,lean=Math.sin(t*2.6+i+x*.01)*4;path(null,C.foreground,2,()=>{ctx.moveTo(xx,G+73);ctx.quadraticCurveTo(xx-5+lean,G+58,xx-8+lean,G+48-(i%2)*7);});}flower(x+12,G+70,.45,x*.03);}ctx.restore();
 }
-function render(){
+function render(entering = 0){
  ctx.clearRect(0,0,W,H);
  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
  ctx.save();ctx.translate(sx,sy);background();ctx.save();ctx.translate(-camera,0);
- scenery();terrain();sign();flag();
+ scenery();terrain();sign();portal();
  for(const b of blocks){if(b.x+b.w<camera||b.x>camera+W)continue;({brick,pipe,step}[b.type])(b);}
  for(const c of coins)if(!c.taken&&c.x>camera-20&&c.x<camera+W+20)drawCoin(c);
  for(const e of enemies)if(!e.dead||e.squash>0)if(e.x>camera-40&&e.x<camera+W+40)enemy(e);
- player();
+ if (entering > 0) {
+  const settle = smooth(entering * 1.9);
+  ctx.save();
+  if (!reduceMotion.matches) ctx.translate((END - p.x - p.w / 2) * settle, (G - p.y - p.h) * settle);
+  ctx.globalAlpha = 1 - smooth((entering - .12) / .43);
+  player();
+  ctx.restore();
+ } else player();
  for(const r of ripples){ctx.globalAlpha=Math.max(0,r.life/r.maxLife)*.48;path(null,C.turfLine,1.4,()=>ctx.ellipse(r.x,r.y,r.r,r.r*.34,0,0,Math.PI*2));}
  ctx.globalAlpha=1;
  for(const a of particles){ctx.globalAlpha=Math.min(1,a.life/a.maxLife);if(a.kind==='spark'){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.rotation);path(a.color,null,0,()=>{ctx.moveTo(0,-a.size);ctx.lineTo(a.size*.42,0);ctx.lineTo(0,a.size);ctx.lineTo(-a.size*.42,0);ctx.closePath();});ctx.restore();}else{ellipse(a.x,a.y,a.size*(a.kind==='leaf'?1.25:1),a.size*(a.kind==='dust'?.62:1),a.color);}}
@@ -442,8 +2770,59 @@ function render(){
  for(const f of floaters){ctx.globalAlpha=Math.min(1,f.life/12);ctx.fillStyle=C.coinMark;ctx.font='bold 12px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y);}
  ctx.globalAlpha=1;ctx.restore();foreground();ctx.restore();ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
 }
-function applyTheme(next){theme=next;C=PALETTES[theme];document.body.dataset.theme=theme;document.documentElement.style.background=theme==='dark'?'#202522':'#F5F2EB';paper=makePaper(theme==='dark');const dark=theme==='dark',btn=$('themeToggle');btn.setAttribute('aria-pressed',String(dark));btn.setAttribute('aria-label',dark?'切换到浅色模式':'切换到深色模式');btn.title=dark?'切换到浅色模式':'切换到深色模式';btn.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>';$('themeColor')?.setAttribute('content',dark?'#202522':'#F5F2EB');}
+function applyTheme(next){theme=next;C=PALETTES[theme];document.body.dataset.theme=theme;document.documentElement.dataset.theme=theme;document.documentElement.style.background=theme==='dark'?'#202522':'#F5F2EB';paper=makePaper(theme==='dark');const dark=theme==='dark',btn=$('themeToggle');btn.setAttribute('aria-pressed',String(dark));btn.setAttribute('aria-label',dark?'切换到浅色模式':'切换到深色模式');btn.title=dark?'切换到浅色模式':'切换到深色模式';btn.innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>';$('themeColor')?.setAttribute('content',dark?'#202522':'#F5F2EB');}
 $('themeToggle').addEventListener('click',()=>{applyTheme(theme==='light'?'dark':'light');try{localStorage.setItem('meadow-run-theme',theme);}catch{}});
 syncFullscreenButton();
-let last=0,acc=0;function frame(now){if(!last)last=now;let delta=Math.min(50,now-last);last=now;t+=delta/1000;acc+=delta;while(acc>=1000/60){tick();acc-=1000/60;}render();requestAnimationFrame(frame);}applyTheme(theme);reset();requestAnimationFrame(frame);
+let last = null,
+  accumulator = 0;
+const tickTime = 1000 / 60;
+function frame(now) {
+  const delta = last === null ? 0 : clamp(now - last, 0, 50);
+  last = now;
+  if (mode === "crossing") drawCrossing(document.hidden ? 0 : delta / 1000);
+  else {
+    if (
+      !document.hidden &&
+      !["paused", "lost", "won", "unavailable"].includes(mode)
+    )
+      t += delta / 1000;
+    if (mode === "playing") {
+      accumulator += delta;
+      while (accumulator >= tickTime && mode === "playing") {
+        if (chapter === "meadow") tick();
+        else stepForest();
+        accumulator -= tickTime;
+      }
+    } else accumulator = 0;
+    if (chapter === "meadow") render();
+    else {
+      if (mode === "won")
+        ending = reduceMotion.matches ? 1 : Math.min(ending + delta / 620, 1);
+      drawWoodland();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+applyTheme(theme);
+reset();
+const previousJourney = checkpoint.read();
+if (previousJourney) {
+  chapter = "woodland";
+  savedMeadow = previousJourney.meadow;
+  forestCoins = previousJourney.coins;
+  bridgeReached = previousJourney.bridgeReached;
+  runeLit = previousJourney.runeLit;
+  if (getRenderer()) {
+    walker = forestSpawn();
+    if (previousJourney.won) {
+      const { goal } = renderer.world;
+      Object.assign(walker, { x: goal.x, y: goal.y, z: goal.z - 0.65 });
+      ending = 1;
+    }
+    mode = previousJourney.won ? "won" : "checkpoint";
+  } else mode = "unavailable";
+  showOverlay();
+  updateHUD();
+}
+requestAnimationFrame(frame);
 </script></body></html>

@@ -16,6 +16,19 @@
   --ui-card: #fdfcf9;
   --ui-accent: #3d6335;
   --ui-on-accent: #fff;
+  /* 游戏目录的 HUD 配色和排版只在目录组件内使用。 */
+  --ui-game-bg: #0e1413;
+  --ui-game-panel: #171f1d;
+  --ui-game-text: #f1f5ef;
+  --ui-game-muted: #b5c4ba;
+  --ui-game-accent: #bafb66;
+  --ui-game-line: #43554b;
+  --ui-game-cut: 18px;
+  --ui-game-scan: 0.85s;
+  --ui-game-heading: clamp(2.75rem, 8vw, 5.3rem);
+  --ui-game-title: clamp(1.5rem, 3.25vw, 2.5rem);
+  --ui-game-label: 0.87rem;
+  --ui-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   /* 形状（Gemini 的圆角尺度） */
   --ui-radius: 10px;
   --ui-radius-lg: 20px;
@@ -37,6 +50,9 @@
   --header-bg: rgb(247 245 239 / 82%);
 }
 :root[data-theme="dark"] {
+  --ui-game-bg: #0a100f;
+  --ui-game-panel: #121a18;
+  --ui-game-line: #3c5046;
   --ui-bg: #1a1814;
   --ui-text: #edeadf;
   --ui-muted: #b4b0a2;

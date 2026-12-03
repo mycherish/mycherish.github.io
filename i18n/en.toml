@@ -99,3 +99,153 @@ other = "Select all and copy"
 
 [cpDirectoryEyebrow]
 other = "Products & open source"
+
+[gameDimensionsTagline]
+other = "Through the meadow, into the woods."
+
+[gameDimensionsMeadow]
+other = "Meadow · The Grasslands"
+
+[gameDimensionsWoodland]
+other = "Woodland · The Forest"
+
+[gameDimensionsProgress]
+other = "Journey {progress}%"
+
+[gameDimensionsIntroTitle]
+other = "Beyond the meadow"
+
+[gameDimensionsIntroText]
+other = "Cross the hills, gather coins and step through the old stone arch."
+
+[gameDimensionsStart]
+other = "Begin journey →"
+
+[gameDimensionsPause]
+other = "Pause"
+
+[gameDimensionsResume]
+other = "Resume"
+
+[gameDimensionsPauseTitle]
+other = "Take a breath"
+
+[gameDimensionsPauseText]
+other = "Your journey is paused."
+
+[gameDimensionsCheckpointTitle]
+other = "Back to the woodland"
+
+[gameDimensionsCheckpointText]
+other = "Continue from the far bank with your coins and rune progress."
+
+[gameDimensionsLostTitle]
+other = "Try again"
+
+[gameDimensionsForestLost]
+other = "Try again from the far bank. Your {count} coins and rune progress are saved."
+
+[gameDimensionsMeadowLost]
+other = "You found {count} coins on this run. Start again at the meadow trailhead."
+
+[gameDimensionsRetry]
+other = "Try again →"
+
+[gameDimensionsWonTitle]
+other = "Across both worlds"
+
+[gameDimensionsWonText]
+other = "You reached the summit portal with {count} of {total} coins."
+
+[gameDimensionsReplay]
+other = "Play again →"
+
+[gameDimensionsUnavailableTitle]
+other = "The gate is closed"
+
+[gameDimensionsUnavailableText]
+other = "Woodland needs WebGL. Enable hardware acceleration or try another browser."
+
+[gameDimensionsContextLost]
+other = "The graphics connection was interrupted. Try again to reopen Woodland."
+
+[gameDimensionsLookHint]
+other = "Click the scene for mouse look, or drag to look around."
+
+[gameDimensionsForestKeys]
+other = "WASD Move · Mouse Look · Space Jump · Shift Sprint · Esc Pause"
+
+[gameDimensionsJoystick]
+other = "Move"
+
+[gameDimensionsJump]
+other = "Jump"
+
+[gameDimensionsSprint]
+other = "Sprint"
+
+[gameDimensionsRetryButton]
+other = "Restart chapter"
+
+[gameDimensionsForestCanvas]
+other = "First-person Woodland game"
+
+[gameDimensionsForestControls]
+other = "Woodland touch controls"
+
+[gameDimensionsIntroHint]
+other = "Enter to start · Space to jump"
+
+[gameDimensionsEntranceText]
+other = "Continue from the forest entrance with your coins."
+
+[gameDimensionsEntranceLost]
+other = "You found {count} coins. Try again from the forest entrance."
+
+[gameDimensionsCrossBridge]
+other = "Cross the wooden bridge."
+
+[gameDimensionsLightRuinsRune]
+other = "Jump up the two stone platforms to light the rune in the ruins left of the bridge."
+
+[gameDimensionsSummitLocked]
+other = "The gate is sealed. Light the rune in the ruins left of the bridge."
+
+[gameDimensionsEnterSummit]
+other = "Rune lit. Enter the gate at the summit."
+
+[gameDimensionsObjectiveComplete]
+other = "Summit gate reached."
+
+[gameDimensionsBridgeSaved]
+other = "Far-bank checkpoint saved."
+
+[gameDimensionsRetryCheckpoint]
+other = "Retry from checkpoint"
+
+[gameDimensionsRetryEntrance]
+other = "Retry from forest entrance"
+
+[gamesTitle]
+other = "Games"
+
+[gamesIntro]
+other = "Pick a game and play in your browser."
+
+[gamesPlay]
+other = "Play game"
+
+[gamesEmpty]
+other = "No games yet."
+
+[gamesMarioSummary]
+other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate."
+
+[gamesMarioFormat]
+other = "2D / 3D · 2 chapters"
+
+[gamesMarioImageAlt]
+other = "A jump over the meadow trail in Mario · Beyond Dimensions"
+
+[gameDimensionsBackToGames]
+other = "Back to games"

@@ -1,0 +1,32 @@
+{{ define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end }}
+{{ define "content" }}
+<link rel="stylesheet" href="{{ "css/games-directory.css" | relURL }}">
+<section class="page game-directory" aria-labelledby="game-directory-title">
+  <div class="game-directory-intro">
+    <h1 id="game-directory-title">{{ i18n "gamesTitle" }}</h1>
+    <p>{{ i18n "gamesIntro" }}</p>
+  </div>
+  {{ $language := cond (eq .Language.Lang "en") "en" "zh-CN" }}
+  <ul class="game-directory-list">
+    {{ range $index, $game := .Site.Data.games }}
+    <li>
+      <a class="game-entry" href="{{ $game.route | relURL }}?lang={{ $language }}" aria-labelledby="game-play-{{ $index }} game-title-{{ $index }}">
+        <div class="game-entry-media">
+          <img src="{{ $game.image | relURL }}" alt="{{ i18n $game.imageAlt }}" width="1120" height="490">
+        </div>
+        <div class="game-entry-details">
+          <p class="game-entry-format">{{ i18n $game.format }}</p>
+          <h2 id="game-title-{{ $index }}">{{ $game.name }}</h2>
+          <p class="game-entry-summary">{{ i18n $game.summary }}</p>
+          <span class="game-entry-play" id="game-play-{{ $index }}">
+            {{ i18n "gamesPlay" }}<span aria-hidden="true">→</span>
+          </span>
+        </div>
+      </a>
+    </li>
+    {{ else }}
+    <li>{{ i18n "gamesEmpty" }}</li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

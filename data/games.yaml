@@ -1,0 +1,6 @@
+- name: "Mario · Beyond Dimensions"
+  route: games/mario/
+  image: images/games/mario-gameplay.png
+  summary: gamesMarioSummary
+  format: gamesMarioFormat
+  imageAlt: gamesMarioImageAlt
