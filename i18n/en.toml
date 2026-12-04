@@ -239,13 +239,52 @@ other = "Play game"
 other = "No games yet."
 
 [gamesMarioSummary]
-other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate."
+other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate. Switch perspectives again to open the observatory dome."
 
 [gamesMarioFormat]
-other = "2D / 3D · 2 chapters"
+other = "2D / 3D · 3 chapters"
 
 [gamesMarioImageAlt]
 other = "A jump over the meadow trail in Mario · Beyond Dimensions"
 
 [gameDimensionsBackToGames]
 other = "Back to games"
+
+[gameDimensionsObservatory]
+other = "Starlight Observatory"
+
+[gameDimensionsStationResume]
+other = "Back to the observatory"
+
+[gameDimensionsStationResumeText]
+other = "Continue from your observatory checkpoint."
+
+[gameDimensionsStationAlign]
+other = "Approach the brass console and press E to align the bridge."
+
+[gameDimensionsStationPortal]
+other = "Cross into the projection door when the bridge aligns."
+
+[gameDimensionsStationCross]
+other = "Jump both gaps and pull the lever at the far end."
+
+[gameDimensionsStationLookUp]
+other = "The dome is opening. Look up."
+
+[gameDimensionsStationFinished]
+other = "The star chart is awake."
+
+[gameDimensionsRotateBridge]
+other = "Rotate bridge · E"
+
+[gameDimensionsPullLever]
+other = "Pull lever · E"
+
+[gameDimensionsStationLost]
+other = "Try again from the observatory checkpoint. Your coins and bridge alignment are saved."
+
+[gameDimensionsStationWon]
+other = "You opened the observatory dome and collected {count} / {total} coins."
+
+[gameDimensionsStationProjectionKeys]
+other = "A / D Move · Space Jump · E Pull lever · Esc Pause"

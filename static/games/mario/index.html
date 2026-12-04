@@ -359,6 +359,26 @@ body.immersive[data-chapter="woodland"] .stage-top {
     pointer-events: none;
   }
 }
+.station-action {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: 1rem;
+}
+body[data-view="projection"] .forest-touch,
+body[data-view="station3d"] .meadow-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  body[data-view="projection"]:not([data-mode="crossing"]) .meadow-touch,
+  body[data-view="station3d"]:not([data-mode="crossing"]) .forest-touch {
+    display: flex;
+  }
+  .station-action {
+    bottom: 5.5rem;
+    right: max(1rem, env(safe-area-inset-right));
+  }
+}
 </style></head>
 <body data-theme="light"><main>
 <a class="back-link" id="backToGames" href="../"><span aria-hidden="true">←</span> <span data-copy="backToGames">返回游戏列表</span></a>
@@ -367,7 +387,7 @@ body.immersive[data-chapter="woodland"] .stage-top {
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button>
 <button class="restart" id="restart" type="button" data-copy-label="retryButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button></div></header>
 <section class="stage" aria-label="游戏"><div class="stage-top"><strong id="worldLabel">Meadow · 草甸世界</strong><span class="progress-wrap" id="meadowProgress"><span id="progressText">旅程 0%</span><span class="progress" aria-hidden="true"><i id="progressBar"></i></span></span><span id="forestObjective" role="status" hidden></span></div><div class="viewport"><canvas id="game" width="1120" height="490" aria-label="横版草地冒险游戏"></canvas><canvas id="woodland" data-copy-label="forestCanvas" hidden></canvas>
-<div id="dimensionVeil" aria-hidden="true"></div><div class="sight" id="woodlandSight" aria-hidden="true" hidden></div>
+<button id="stationAction" class="primary station-action" hidden type="button"></button><div id="dimensionVeil" aria-hidden="true"></div><div class="sight" id="woodlandSight" aria-hidden="true" hidden></div>
 <div class="overlay" id="overlay"><div class="panel"><div class="kicker" id="kicker">Meadow · 草甸世界</div><h2 id="overlayTitle">草甸之外</h2><p id="overlayText">跨过山丘，收集金币，走进那扇古老石门。</p><button class="primary" id="action">开始冒险 →</button><span class="hint" id="overlayHint" data-copy="introHint">按 Enter 开始 · 空格跳跃</span>
 <div class="woodland-menu" id="woodlandMenu" hidden>
 <button type="button" class="checkpoint-retry" id="checkpointRetry" data-copy="retryCheckpoint"></button>
@@ -427,7 +447,20 @@ body.immersive[data-chapter="woodland"] .stage-top {
     "objectiveComplete": "Summit gate reached.",
     "bridgeSaved": "Far-bank checkpoint saved.",
     "retryCheckpoint": "Retry from checkpoint",
-    "retryEntrance": "Retry from forest entrance"
+    "retryEntrance": "Retry from forest entrance",
+    "observatory": "Starlight Observatory",
+    "stationResume": "Back to the observatory",
+    "stationResumeText": "Continue from your observatory checkpoint.",
+    "stationProjectionKeys": "A / D Move · Space Jump · E Pull lever · Esc Pause",
+    "stationAlign": "Approach the brass console and press E to align the bridge.",
+    "stationPortal": "Cross into the projection door when the bridge aligns.",
+    "stationCross": "Jump both gaps and pull the lever at the far end.",
+    "stationLookUp": "The dome is opening. Look up.",
+    "stationFinished": "The star chart is awake.",
+    "rotateBridge": "Rotate bridge · E",
+    "pullLever": "Pull lever · E",
+    "stationLost": "Try again from the observatory checkpoint. Your coins and bridge alignment are saved.",
+    "stationWon": "You opened the observatory dome and collected {count} / {total} coins."
   },
   "zh-CN": {
     "tagline": "穿过草甸，走进森林。",
@@ -472,7 +505,20 @@ body.immersive[data-chapter="woodland"] .stage-top {
     "objectiveComplete": "已抵达山顶传送门。",
     "bridgeSaved": "已保存对岸检查点。",
     "retryCheckpoint": "从检查点重试",
-    "retryEntrance": "从森林入口重试"
+    "retryEntrance": "从森林入口重试",
+    "observatory": "星轨观测站",
+    "stationResume": "重返观测站",
+    "stationResumeText": "从观测站的检查点继续。",
+    "stationProjectionKeys": "A / D 移动 · 空格 跳跃 · E 拉杆 · Esc 暂停",
+    "stationAlign": "靠近黄铜控制台，按 E 转动桥面。",
+    "stationPortal": "桥面对齐后，走进投影门。",
+    "stationCross": "跳过两处缺口，拉下对岸的拉杆。",
+    "stationLookUp": "穹顶正在打开，抬头看。",
+    "stationFinished": "星图已点亮。",
+    "rotateBridge": "转动桥面 · E",
+    "pullLever": "拉下拉杆 · E",
+    "stationLost": "从观测站检查点重试，金币和桥面状态都会保留。",
+    "stationWon": "你打开了观测站穹顶，共收集 {count} / {total} 枚金币。"
   }
 }
 </script>
@@ -559,7 +605,12 @@ const Woodland = (() => {
     return Math.round((summit + fringe * hills) / 0.47) * 0.47;
   }
 
-  function createWorld() {
+  const projectionPlatforms = [
+    [0, 285, 0],
+    [410, 650, -28],
+    [782, 1120, 0],
+  ];
+  function createWorld(observatory = false) {
     const vertices = [],
       colliders = [],
       shades = [];
@@ -675,6 +726,86 @@ const Woodland = (() => {
         material,
       );
       if (collision) solid(a, y, c, b, top, e);
+    }
+    if (observatory) {
+      const stone = "435252",
+        brass = "bb9a64",
+        beam = "233437",
+        lamp = "d9e497";
+      const pieces = [];
+      const moving = (kind, build, offset = [0, 0, 0]) => {
+        const mesh = [];
+        build((x, y, z, w, h, d, tint, material = 0) =>
+          box(x, y, z, w, h, d, tint, false, material, mesh),
+        );
+        pieces.push({ kind, mesh, offset });
+      };
+      box(0, -1, 1, 14, 1, 13, stone, true);
+      box(0, -1, 29, 14, 1, 8, stone, true);
+      for (const x of [-7, 7]) {
+        box(x, -2, 14, 0.7, 9, 40, beam, true);
+        for (const z of [0, 6, 12, 18, 24, 30]) {
+          box(x * 0.91, -1.8, z, 1.05, 8, 1.2, stone);
+          box(x * 0.84, 1.9, z, 0.18, 1.4, 0.16, lamp, false, 8);
+          box(x * 0.88, 5.5, z, 0.8, 0.35, 1.9, brass);
+        }
+        moving(
+          "roof",
+          (meshBox) => meshBox(x / 2, 6.3, 15, 7, 0.45, 32, stone),
+          [Math.sign(x) * 7.2, 0, 0],
+        );
+      }
+      box(0, -2, -5, 14, 9, 0.8, stone, true);
+      box(0, -2, 33, 14, 4, 0.8, stone, true);
+      for (let z = -3; z <= 7; z += 1.25)
+        box(0, 0.007, z, 2.6, 0.025, 0.045, brass);
+      box(2, 0, 3.25, 0.85, 0.92, 0.76, beam, true);
+      box(2, 0.91, 3.25, 1.02, 0.1, 0.9, brass);
+      box(2, 1.01, 3.25, 0.28, 0.09, 0.3, lamp, false, 8);
+      for (const x of [-1.35, 1.35]) {
+        box(x, 0, 6.65, 0.35, 3.1, 0.45, stone, true);
+        box(x, 0.7, 6.39, 0.09, 1.8, 0.06, lamp, false, 8);
+        box(x, 0, 26, 0.38, 3.3, 0.45, stone, true);
+        box(x, 0.8, 25.76, 0.1, 1.9, 0.06, lamp, false, 8);
+      }
+      box(0, 2.94, 6.65, 3.1, 0.35, 0.49, brass);
+      face(
+        vertices,
+        [
+          [-1.15, 0.08, 6.62],
+          [1.15, 0.08, 6.62],
+          [1.15, 2.92, 6.62],
+          [-1.15, 2.92, 6.62],
+        ],
+        [0, 0, -1],
+        "bcd59e",
+        9,
+      );
+      box(0, 3.1, 26, 3.1, 0.35, 0.49, brass);
+      box(0, -3.5, 16, 2.3, 3.25, 2.3, stone);
+      moving(
+        "bridge",
+        (meshBox) => {
+          meshBox(0, -0.32, 0, 2.8, 0.28, 12.4, brass);
+          for (const x of [-1.22, 1.22]) {
+            meshBox(x, -0.03, 0, 0.13, 0.045, 12.4, beam);
+            for (let z = -5.5; z <= 5.5; z += 1.1)
+              meshBox(x, 0.02, z, 0.14, 0.045, 0.18, lamp, 10);
+          }
+        },
+        [0, 0, 16],
+      );
+      // Stars sit above the shutter, so they only fill the dome when it opens.
+      for (let i = 0; i < 64; i++) {
+        const n = hash(i, 91);
+        const x = (n % 240) / 10 - 12;
+        const z = 22 + ((n >>> 8) % 300) / 10;
+        const y = 8 + ((n >>> 17) % 110) / 10;
+        box(x, y, z, 0.09, 0.09, 0.09, i % 4 ? "e8eace" : "b4d9e0", false, 8);
+      }
+      box(0, 9.8, 44, 0.16, 2.9, 0.1, lamp, false, 8);
+      box(0, 11.17, 44, 2.9, 0.16, 0.1, lamp, false, 8);
+      return { cell, colliders, vertices, pieces, coinMesh: [], coins: [] };
     }
     function groundAt(x, z) {
       return cell(Math.floor(x / TILE), Math.floor(z / TILE))?.y1 ?? WATER_Y;
@@ -1393,7 +1524,7 @@ const Woodland = (() => {
     p.gait += Math.hypot(p.vx, p.vz) * dt * 2.6;
   }
 
-  function createRenderer(canvas) {
+  function createRenderer(canvas, observatory = false) {
     const gl = canvas.getContext("webgl", {
       alpha: false,
       antialias: false,
@@ -1401,7 +1532,7 @@ const Woodland = (() => {
     });
     if (!gl) throw new Error("WebGL unavailable");
 
-    const world = createWorld();
+    const world = createWorld(observatory);
     const projection = `
       uniform vec3 eye, right, up, forward;
       uniform vec2 lens;
@@ -1502,6 +1633,7 @@ const Woodland = (() => {
       ${projection}
       ${atmosphere}
       uniform float time, gateOpen;
+      uniform vec2 rotation;
       varying vec3 location, n, color;
       varying float kind;
       void main() {
@@ -1534,6 +1666,15 @@ const Woodland = (() => {
           alpha=.36*(1.0-smoothstep(.18,1.,length(n.xz)));
         } else if (kind > 5.5 && kind < 6.5) {
           base = mix(vec3(.95,.72,.32),vec3(.79,.92,.55),gateOpen);
+        } else if (kind > 9.5) {
+          float lit = smoothstep(.1,.27,rotation.x - (location.z - 16.)*.095);
+          base = mix(base*.45,color,lit);
+        } else if (kind > 8.5) {
+          if (gateOpen < .5) discard;
+          base = color * (.72 + .18 * sin(location.y*8. - time*3.));
+          alpha = .42;
+        } else if (kind > 7.5) {
+          base = color;
         } else if (kind > 6.5) {
           base = mix(base*.6,color,gateOpen);
         }
@@ -1554,6 +1695,12 @@ const Woodland = (() => {
     const backgroundBuffer = upload([-1, -1, 3, -1, -1, 3]);
     const worldBuffer = upload(world.vertices);
     const coinBuffer = upload(world.coinMesh);
+    const pieces = (world.pieces || []).map(({ kind, mesh, offset }) => ({
+      kind,
+      buffer: upload(mesh),
+      count: mesh.length / 10,
+      offset,
+    }));
     const worldCount = world.vertices.length / 10,
       coinCount = world.coinMesh.length / 10;
     // Keep collision data after uploading the immutable geometry to the GPU.
@@ -1622,6 +1769,8 @@ const Woodland = (() => {
         time,
         taken,
         gateOpen,
+        bridgeAngle = 0,
+        roofOpen = 0,
         arrival = 1,
         pullback = 0,
         reduceMotion = false,
@@ -1659,6 +1808,15 @@ const Woodland = (() => {
       gl.uniform2f(u.rotation, 1, 0);
       bindGeometry(worldBuffer);
       gl.drawArrays(gl.TRIANGLES, 0, worldCount);
+      for (const piece of pieces) {
+        const [x, y, z] = piece.offset;
+        const bridge = piece.kind === "bridge";
+        const angle = bridge ? bridgeAngle : 0;
+        gl.uniform3f(u.offset, bridge ? x : x * roofOpen, y, z);
+        gl.uniform2f(u.rotation, Math.cos(angle), Math.sin(angle));
+        bindGeometry(piece.buffer);
+        gl.drawArrays(gl.TRIANGLES, 0, piece.count);
+      }
       bindGeometry(coinBuffer);
       for (const coin of world.coins) {
         if (taken.has(coin.id) || Math.hypot(coin.x - p.x, coin.z - p.z) > 49)
@@ -1677,6 +1835,7 @@ const Woodland = (() => {
 
   return {
     createWorld,
+    projectionPlatforms,
     createWalker,
     stepWalker,
     standingOnRune,
@@ -1717,6 +1876,9 @@ const word = (key, fields = {}) =>
 const saveKey = "beyond-dimensions-v1";
 const forestTotal = Woodland.coinCount;
 const campaignTotal = coinSeeds.length + forestTotal;
+const inProjection = () =>
+  chapter === "observatory" && stationStage === "projection";
+const firstPerson = () => chapter !== "meadow" && !inProjection();
 let chapter = "meadow",
   renderer = null,
   walker = null,
@@ -1736,7 +1898,10 @@ const gamesDirectory = new URL(
   location.protocol === "file:" ? "https://mycherish.github.io/games/" : "../",
   location.href,
 );
-$("backToGames").href = language === "en" ? new URL("../en/games/", gamesDirectory).href : gamesDirectory.href;
+$("backToGames").href =
+  language === "en"
+    ? new URL("../en/games/", gamesDirectory).href
+    : gamesDirectory.href;
 for (const node of document.querySelectorAll("[data-copy]"))
   node.textContent = word(node.dataset.copy);
 for (const node of document.querySelectorAll("[data-copy-label]")) {
@@ -1767,7 +1932,16 @@ const checkpoint = {
           saved.runeLit === true ||
           saved.won === true,
         runeLit: saved.runeLit === true || saved.won === true,
-        won: saved.won === true,
+        stationStage: ["align", "aligned", "projection", "complete"].includes(
+          saved.stationStage,
+        )
+          ? saved.stationStage
+          : saved.won === true
+            ? "align"
+            : null,
+        stationCoins: Array.isArray(saved.stationCoins)
+          ? saved.stationCoins.filter((id) => id === 0 || id === 1)
+          : [],
       };
     } catch {
       return null;
@@ -1783,7 +1957,9 @@ const checkpoint = {
           coins: [...forestCoins],
           bridgeReached,
           runeLit,
-          won: mode === "won",
+          stationStage,
+          stationCoins: [...stationCoins],
+          won: stationStage === "complete",
         }),
       );
     } catch {
@@ -1844,8 +2020,17 @@ const audio = {
 };
 
 function updateHUD() {
-  const woodland = chapter === "woodland";
-  const count = woodland ? savedMeadow + forestCoins.size : score;
+  const woodland = chapter !== "meadow";
+  const station = chapter === "observatory";
+  const count = woodland
+    ? savedMeadow + forestCoins.size + stationCoins.size
+    : score;
+  const interaction = stationInteraction();
+  stationControls.hidden = !interaction;
+  if (interaction && stationControls.dataset.action !== interaction) {
+    stationControls.dataset.action = interaction;
+    stationControls.textContent = word(interaction);
+  }
   const progress = woodland
     ? null
     : clamp(Math.floor(((p.x - 78) / (END - 78)) * 50), 0, 50);
@@ -1854,13 +2039,21 @@ function updateHUD() {
   else if (runeLit) objective = "enterSummit";
   else if (atLockedGate) objective = "summitLocked";
   else if (bridgeReached) objective = "lightRuinsRune";
+  if (station)
+    objective = {
+      align: "stationAlign",
+      aligned: "stationPortal",
+      projection: "stationCross",
+      complete: mode === "won" ? "stationFinished" : "stationLookUp",
+    }[stationStage];
   const next = woodland
     ? [count, objective].join(":")
     : [count, progress].join(":");
   if (next === lastHUD) return;
   lastHUD = next;
   $("score").textContent = String(count).padStart(2, "0");
-  $("total").textContent = "/ " + campaignTotal;
+  $("total").textContent =
+    "/ " + (campaignTotal + (station ? stationTokens.length : 0));
   if (woodland) {
     const goalLine = $("forestObjective");
     const message = word(objective);
@@ -1872,11 +2065,17 @@ function updateHUD() {
 }
 
 function syncChapter() {
-  const woodland = chapter === "woodland";
-  document.body.dataset.chapter = chapter;
+  const woodland = chapter !== "meadow";
+  document.body.dataset.chapter = woodland ? "woodland" : "meadow";
+  document.body.dataset.view = inProjection()
+    ? "projection"
+    : chapter === "observatory"
+      ? "station3d"
+      : chapter;
+  stationControls.hidden = !stationInteraction();
   document.body.dataset.mode = mode;
-  canvas.hidden = woodland;
-  forestCanvas.hidden = !woodland;
+  canvas.hidden = firstPerson();
+  forestCanvas.hidden = !firstPerson();
   $("worldLabel").hidden = woodland;
   $("meadowProgress").hidden = woodland;
   $("forestObjective").hidden = !woodland;
@@ -1897,7 +2096,13 @@ function syncChapter() {
   );
   $("meadowKeys").hidden = woodland;
   $("woodlandKeys").hidden = !woodland;
-  $("woodlandSight").hidden = !woodland || mode !== "playing";
+  const controls = word(
+    inProjection() ? "stationProjectionKeys" : "forestKeys",
+  );
+  $("woodlandKeys").textContent = controls;
+  menu.querySelector(".hint").textContent = controls;
+  $("woodlandSight").hidden =
+    !firstPerson() || mode !== "playing" || stationStage === "complete";
   $("pauseToggle").disabled = !["playing", "paused"].includes(mode);
   const label = word(mode === "paused" ? "resume" : "pause");
   $("pauseToggle").title = label;
@@ -1908,7 +2113,7 @@ function showOverlay() {
   syncChapter();
   overlay.hidden = mode === "playing" || mode === "crossing";
   if (overlay.hidden) return;
-  const keys = {
+  let keys = {
     ready: ["meadow", "introTitle", "introText", "start"],
     paused: [chapter, "pauseTitle", "pauseText", "resume"],
     checkpoint: [
@@ -1935,9 +2140,26 @@ function showOverlay() {
       "retry",
     ],
   }[mode];
+  const station = chapter === "observatory";
+  if (station) {
+    keys =
+      {
+        checkpoint: [
+          "observatory",
+          "stationResume",
+          "stationResumeText",
+          "resume",
+        ],
+        lost: ["observatory", "lostTitle", "stationLost", "retry"],
+        won: ["observatory", "wonTitle", "stationWon", "replay"],
+      }[mode] || keys;
+  }
   const fields = {
-    count: chapter === "woodland" ? savedMeadow + forestCoins.size : score,
-    total: campaignTotal,
+    count:
+      chapter !== "meadow"
+        ? savedMeadow + forestCoins.size + stationCoins.size
+        : score,
+    total: campaignTotal + (station ? stationTokens.length : 0),
   };
   for (const [i, id] of [
     "kicker",
@@ -2006,9 +2228,13 @@ function restartChapter() {
     chapter = "meadow";
     savedMeadow = 0;
     forestCoins.clear();
+    stationCoins.clear();
+    stationStage = null;
+    bridgeTurn = roofProgress = 0;
     bridgeReached = runeLit = atLockedGate = false;
     reset(true);
-  } else if (chapter === "woodland") retryForest();
+  } else if (chapter === "observatory") retryStation();
+  else if (chapter === "woodland") retryForest();
   else reset(true);
 }
 function activate() {
@@ -2085,6 +2311,231 @@ function drawCrossing(delta) {
   }
 }
 
+/* Observatory checkpoints are independent of camera perspective. */
+const stationPlatforms = Woodland.projectionPlatforms.map(([x, end, rise]) => ({
+  x,
+  y: G + rise,
+  w: end - x,
+  h: 140,
+}));
+const stationTokens = [
+  { id: 0, x: 525, y: G - 109 },
+  { id: 1, x: 890, y: G - 46 },
+];
+let stationStage = null,
+  stationRenderer = null,
+  stationFade = null;
+let bridgeTurn = 0,
+  roofProgress = 0;
+const stationCoins = new Set();
+const stationControls = $("stationAction");
+
+function getStationRenderer() {
+  if (!stationRenderer && !webglLost) {
+    try {
+      stationRenderer = Woodland.createRenderer(forestCanvas, true);
+    } catch (error) {
+      console.warn("Observatory renderer unavailable", error);
+    }
+  }
+  return stationRenderer;
+}
+function spawnStation() {
+  if (inProjection()) {
+    p = {
+      x: 96,
+      y: G - 42,
+      w: 30,
+      h: 42,
+      vx: 0,
+      vy: 0,
+      grounded: true,
+      face: 1,
+      walk: 0,
+      squash: 0,
+      stretch: 0,
+      jumpFrames: 0,
+    };
+    coyote = jumpBuffer = 0;
+    particles = [];
+    ripples = [];
+  } else {
+    if (!getStationRenderer()) return false;
+    walker = Woodland.createWalker(0, stationStage === "complete" ? 26.8 : 1);
+    if (stationStage === "complete") walker.pitch = 0.55;
+  }
+  return true;
+}
+function retryStation() {
+  if (!spawnStation()) return finish("unavailable");
+  mode = "playing";
+  clearInput();
+  showOverlay();
+  updateHUD();
+}
+
+function stationSwitch(change) {
+  clearInput();
+  mode = "crossing";
+  if (document.pointerLockElement === forestCanvas)
+    document.exitPointerLock?.();
+  stationFade = {
+    change,
+    duration: reduceMotion.matches ? 0.28 : 0.84,
+    elapsed: 0,
+    switched: false,
+  };
+  showOverlay();
+}
+function drawStationSwitch(delta) {
+  const cross = stationFade;
+  cross.elapsed += delta;
+  const progress = clamp(cross.elapsed / cross.duration, 0, 1);
+  veil.style.opacity = String(smooth(1 - Math.abs(2 * progress - 1)));
+  if (progress >= 0.5 && !cross.switched) {
+    cross.switched = true;
+    cross.change();
+    if (!spawnStation()) {
+      veil.style.opacity = "0";
+      stationFade = null;
+      finish("unavailable");
+      return;
+    }
+    checkpoint.write();
+    showOverlay();
+    updateHUD();
+  }
+  if (chapter === "woodland") drawWoodland();
+  else drawStation();
+  if (progress === 1) {
+    stationFade = null;
+    veil.style.opacity = "0";
+    mode = "playing";
+    showOverlay();
+    updateHUD();
+  }
+}
+
+function stationInteraction() {
+  if (chapter !== "observatory" || mode !== "playing") return null;
+  if (
+    stationStage === "align" &&
+    Math.hypot(walker.x - 2, walker.z - 3.25) < 2.4
+  )
+    return "rotateBridge";
+  if (inProjection() && p.grounded && p.x >= 960) return "pullLever";
+  return null;
+}
+function useStationControl() {
+  const action = stationInteraction();
+  if (action === "rotateBridge") {
+    stationStage = "aligned";
+    audio.play("rune");
+    checkpoint.write();
+    updateHUD();
+  } else if (action === "pullLever") {
+    audio.play("gate");
+    stationSwitch(() => {
+      stationStage = "complete";
+    });
+  }
+}
+stationControls.addEventListener("click", () => {
+  useStationControl();
+  stationControls.blur();
+});
+
+function stepStation() {
+  if (inProjection()) {
+    const dir = Number(down("right")) - Number(down("left"));
+    movePlatformPlayer(stationPlatforms, W, dir);
+    if (p.y > H + 45) return finish("lost");
+    for (const coin of stationTokens) {
+      if (
+        !stationCoins.has(coin.id) &&
+        Math.abs(p.x + p.w / 2 - coin.x) < 24 &&
+        Math.abs(p.y + p.h / 2 - coin.y) < 30
+      ) {
+        stationCoins.add(coin.id);
+        audio.play("coin");
+        checkpoint.write();
+      }
+    }
+  } else if (stationStage === "complete") {
+    roofProgress = reduceMotion.matches
+      ? 1
+      : Math.min(1, roofProgress + 1 / 96);
+    if (roofProgress >= 1) return finish("won");
+  } else {
+    Woodland.stepWalker(
+      stationRenderer.world,
+      walker,
+      {
+        forward: Number(down("forward")) - Number(down("back")) - stick.y,
+        side: Number(down("right")) - Number(down("left")) + stick.x,
+        sprint: down("sprint"),
+        jump: woodlandJump > 0,
+      },
+      1 / 60,
+    );
+    woodlandJump = walker.vy > 0 ? 0 : Math.max(0, woodlandJump - 1);
+    if (walker.y < -5.5) return finish("lost");
+    if (
+      bridgeTurn >= 1 &&
+      Math.abs(walker.x) < 1.05 &&
+      Math.abs(walker.z - 6.65) < 0.55
+    ) {
+      audio.play("gate");
+      stationSwitch(() => {
+        stationStage = "projection";
+      });
+    }
+  }
+  updateHUD();
+}
+
+function drawStation() {
+  if (inProjection()) {
+    ctx.fillStyle = "#142127";
+    ctx.fillRect(0, 0, W, H);
+    for (let x = 38; x < W; x += 112) {
+      rr(x - 12, 40, 24, H - 40, 0, "#263840");
+      rr(x - 2, 115, 4, 98, 0, "#809e9c");
+    }
+    const shaft = ctx.createLinearGradient(0, 260, 0, H);
+    shaft.addColorStop(0, "#283c42");
+    shaft.addColorStop(1, "#0c141a");
+    ctx.fillStyle = shaft;
+    ctx.fillRect(0, 266, W, H);
+    for (const tile of stationPlatforms) {
+      rr(tile.x, tile.y, tile.w, tile.h, 0, "#556064");
+      rr(tile.x, tile.y, tile.w, 7, 0, "#caac73");
+      for (let x = tile.x + 18; x < tile.x + tile.w - 10; x += 42)
+        rr(x, tile.y + 13, 11, 4, 1, "#dae498");
+    }
+    rr(82, G - 124, 59, 124, 7, "#233438", "#879374", 3);
+    rr(96, G - 107, 31, 96, 4, "#4c6962");
+    rr(995, G - 43, 44, 44, 3, "#48575c", "#b89a68", 2);
+    line(1017, G - 43, 1033, G - 71, "#c9ae7d", 6);
+    ellipse(1033, G - 73, 6, 6, "#d9e498");
+    for (const coin of stationTokens)
+      if (!stationCoins.has(coin.id)) drawCoin(coin);
+    player();
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+  stationRenderer?.draw(walker, {
+    dark: true,
+    time: t,
+    taken: stationCoins,
+    gateOpen: bridgeTurn >= 1,
+    bridgeAngle: ((1 - smooth(bridgeTurn)) * Math.PI) / 2,
+    roofOpen: smooth(roofProgress),
+    reduceMotion: reduceMotion.matches,
+  });
+}
+
 function stepForest() {
   if (mode !== "playing" || !walker || !renderer) return;
   const { world } = renderer;
@@ -2137,8 +2588,13 @@ function stepForest() {
     Math.abs(x - goal.x) < 0.85 &&
     Math.abs(z - goal.z) < 0.72 &&
     y >= goal.y - 0.34
-  )
-    finish("won");
+  ) {
+    stationSwitch(() => {
+      chapter = "observatory";
+      stationStage = "align";
+      bridgeTurn = roofProgress = 0;
+    });
+  }
   updateHUD();
 }
 
@@ -2158,12 +2614,14 @@ forestCanvas.addEventListener("webglcontextlost", (event) => {
   event.preventDefault();
   webglLost = true;
   renderer = null;
+  stationRenderer = null;
+  stationFade = null;
   if (mode === "crossing") {
     transition = null;
     canvas.style.transform = "";
     veil.style.opacity = "0";
   }
-  if (chapter === "woodland" || (p.x > END - 40 && mode === "crossing"))
+  if (chapter !== "meadow" || (p.x > END - 40 && mode === "crossing"))
     finish("unavailable");
 });
 forestCanvas.addEventListener("webglcontextrestored", () => {
@@ -2217,18 +2675,21 @@ function clearInput() {
     .forEach((node) => node.classList.remove("pressed"));
 }
 function pressJump() {
-  if (chapter === "woodland") woodlandJump = 7;
+  if (firstPerson()) woodlandJump = 7;
   else jumpBuffer = 8;
 }
 function releaseJump() {
-  if (chapter === "meadow" && p && p.vy < -4) p.vy *= 0.56;
+  if (!firstPerson() && p && p.vy < -4) p.vy *= 0.56;
 }
 window.addEventListener("keydown", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const { code } = event;
-  const key = (chapter === "woodland" ? forestKeys : meadowKeys)[code];
+  const key = (firstPerson() ? forestKeys : meadowKeys)[code];
   if (code === "Escape") {
     if (!event.repeat) pause();
+  } else if (code === "KeyE" && chapter === "observatory") {
+    event.preventDefault();
+    if (!event.repeat) useStationControl();
   } else if (code === "KeyR" && chapter === "meadow") {
     event.preventDefault();
     if (!event.repeat) restartChapter();
@@ -2256,7 +2717,7 @@ window.addEventListener("keyup", ({ code }) => {
 window.addEventListener("blur", () => {
   releaseJump();
   clearInput();
-  if (mode === "playing" && chapter === "woodland") finish("paused");
+  if (mode === "playing" && chapter !== "meadow") finish("paused");
 });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
@@ -2361,7 +2822,7 @@ document.addEventListener("pointerlockchange", () => {
 });
 action.addEventListener("click", activate);
 $("checkpointRetry").addEventListener("click", () => {
-  if (chapter === "woodland" && mode === "paused") restartChapter();
+  if (chapter !== "meadow" && mode === "paused") restartChapter();
 });
 $("restart").addEventListener("click", () => {
   restartChapter();
@@ -2429,9 +2890,7 @@ function burst(x,y,color,n=8,kind='dust'){
   particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-(kind==='dust'?.45:.8),life:kind==='dust'?18+Math.random()*10:24+Math.random()*12,maxLife:kind==='dust'?28:36,size:kind==='spark'?2+Math.random()*2:2+Math.random()*3,color,kind,rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.18});
  }
 }
-function tick(){
- if(mode!=='playing')return;
- const dir=Number(down('right'))-Number(down('left'));
+function movePlatformPlayer(platforms, width, dir){
  p.vx+=dir?clamp(dir*5.1-p.vx,-.65,.65):clamp(-p.vx,-.7,.7);
  if(dir)p.face=dir;
  const wasGrounded=p.grounded,previousVy=p.vy;
@@ -2442,17 +2901,22 @@ function tick(){
  }else jumpBuffer=Math.max(0,jumpBuffer-1);
  // Holding jump gives a slightly higher arc; releasing early makes a short hop.
  if(down('jump')&&p.vy<-2&&p.jumpFrames<13){p.vy-=.22;p.jumpFrames++;}
- p.x+=p.vx;p.x=clamp(p.x,0,WORLD-p.w);
- for(const s of solids){if(overlap(p,s)){if(p.vx>0)p.x=s.x-p.w;else if(p.vx<0)p.x=s.x+s.w;p.vx=0;}}
+ p.x+=p.vx;p.x=clamp(p.x,0,width-p.w);
+ for(const s of platforms){if(overlap(p,s)){if(p.vx>0)p.x=s.x-p.w;else if(p.vx<0)p.x=s.x+s.w;p.vx=0;}}
  const oldBottom=p.y+p.h;
  p.vy=Math.min(p.vy+.49,15);p.y+=p.vy;p.grounded=false;
- for(const s of solids){if(overlap(p,s)){if(p.vy>0){p.y=s.y-p.h;p.grounded=true;}else if(p.vy<0)p.y=s.y+s.h;p.vy=0;}}
+ for(const s of platforms){if(overlap(p,s)){if(p.vy>0){p.y=s.y-p.h;p.grounded=true;}else if(p.vy<0)p.y=s.y+s.h;p.vy=0;}}
  if(p.grounded&&!wasGrounded&&previousVy>2.5){
   p.squash=clamp(previousVy/11,.28,1);shake=Math.max(shake,previousVy>8?3.2:1.5);
   burst(p.x+15,p.y+41,'#c9b597',Math.round(clamp(previousVy+2,5,12)),'dust');ripples.push({x:p.x+15,y:p.y+p.h-1,r:5,life:24,maxLife:24});
  }
  if(p.grounded)p.walk+=Math.abs(p.vx)*.14;
  p.squash*=.76;p.stretch*=.82;shake*=.82;
+ return oldBottom;
+}
+function tick(){
+ if(mode!=='playing')return;
+ const oldBottom=movePlatformPlayer(solids,WORLD,Number(down('right'))-Number(down('left')));
  for(const c of coins){if(!c.taken&&overlap(p,{x:c.x-11,y:c.y-13,w:22,h:26})){c.taken=true;score++;audio.play('coin');burst(c.x,c.y,'#d5a34e',10,'spark');floaters.push({x:c.x,y:c.y-14,life:38,maxLife:38,text:'+1'});}}
  for(const e of enemies){
   if(e.dead){e.squash=Math.max(0,e.squash-.12);continue;}
@@ -2779,7 +3243,9 @@ const tickTime = 1000 / 60;
 function frame(now) {
   const delta = last === null ? 0 : clamp(now - last, 0, 50);
   last = now;
-  if (mode === "crossing") drawCrossing(document.hidden ? 0 : delta / 1000);
+  if (stationFade) drawStationSwitch(document.hidden ? 0 : delta / 1000);
+  else if (mode === "crossing")
+    drawCrossing(document.hidden ? 0 : delta / 1000);
   else {
     if (
       !document.hidden &&
@@ -2790,12 +3256,20 @@ function frame(now) {
       accumulator += delta;
       while (accumulator >= tickTime && mode === "playing") {
         if (chapter === "meadow") tick();
+        else if (chapter === "observatory") stepStation();
         else stepForest();
         accumulator -= tickTime;
       }
     } else accumulator = 0;
     if (chapter === "meadow") render();
-    else {
+    else if (chapter === "observatory") {
+      if (mode === "playing" && stationStage === "aligned") {
+        bridgeTurn = reduceMotion.matches
+          ? 1
+          : Math.min(1, bridgeTurn + delta / 750);
+      }
+      drawStation();
+    } else {
       if (mode === "won")
         ending = reduceMotion.matches ? 1 : Math.min(ending + delta / 620, 1);
       drawWoodland();
@@ -2807,19 +3281,24 @@ applyTheme(theme);
 reset();
 const previousJourney = checkpoint.read();
 if (previousJourney) {
-  chapter = "woodland";
+  stationStage = previousJourney.stationStage;
+  chapter = stationStage ? "observatory" : "woodland";
   savedMeadow = previousJourney.meadow;
   forestCoins = previousJourney.coins;
+  for (const id of previousJourney.stationCoins) stationCoins.add(id);
   bridgeReached = previousJourney.bridgeReached;
   runeLit = previousJourney.runeLit;
-  if (getRenderer()) {
+  if (stationStage) {
+    bridgeTurn = Number(stationStage !== "align");
+    roofProgress = Number(stationStage === "complete");
+    mode = spawnStation()
+      ? stationStage === "complete"
+        ? "won"
+        : "checkpoint"
+      : "unavailable";
+  } else if (getRenderer()) {
     walker = forestSpawn();
-    if (previousJourney.won) {
-      const { goal } = renderer.world;
-      Object.assign(walker, { x: goal.x, y: goal.y, z: goal.z - 0.65 });
-      ending = 1;
-    }
-    mode = previousJourney.won ? "won" : "checkpoint";
+    mode = "checkpoint";
   } else mode = "unavailable";
   showOverlay();
   updateHUD();

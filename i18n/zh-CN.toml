@@ -239,13 +239,52 @@ other = "开始游戏"
 other = "暂无游戏。"
 
 [gamesMarioSummary]
-other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。"
+other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。进入星轨观测站，切换视角打开穹顶。"
 
 [gamesMarioFormat]
-other = "2D / 3D · 2 个关卡"
+other = "2D / 3D · 3 个关卡"
 
 [gamesMarioImageAlt]
 other = "Mario · Beyond Dimensions 的草甸实机画面"
 
 [gameDimensionsBackToGames]
 other = "返回游戏列表"
+
+[gameDimensionsObservatory]
+other = "星轨观测站"
+
+[gameDimensionsStationResume]
+other = "重返观测站"
+
+[gameDimensionsStationResumeText]
+other = "从观测站的检查点继续。"
+
+[gameDimensionsStationAlign]
+other = "靠近黄铜控制台，按 E 转动桥面。"
+
+[gameDimensionsStationPortal]
+other = "桥面对齐后，走进投影门。"
+
+[gameDimensionsStationCross]
+other = "跳过两处缺口，拉下对岸的拉杆。"
+
+[gameDimensionsStationLookUp]
+other = "穹顶正在打开，抬头看。"
+
+[gameDimensionsStationFinished]
+other = "星图已点亮。"
+
+[gameDimensionsRotateBridge]
+other = "转动桥面 · E"
+
+[gameDimensionsPullLever]
+other = "拉下拉杆 · E"
+
+[gameDimensionsStationLost]
+other = "从观测站检查点重试，金币和桥面状态都会保留。"
+
+[gameDimensionsStationWon]
+other = "你打开了观测站穹顶，共收集 {count} / {total} 枚金币。"
+
+[gameDimensionsStationProjectionKeys]
+other = "A / D 移动 · 空格 跳跃 · E 拉杆 · Esc 暂停"

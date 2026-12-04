@@ -103,3 +103,18 @@ test("the ruins require two jumps and their rune opens the summit barrier", () =
   advance(summit, { forward: 1, gateOpen: true }, 50);
   assert.ok(summit.z > world.goal.z, "the lit rune releases the barrier");
 });
+
+test("observatory uses the same three-dimensional movement and a two-gap projection", () => {
+  const { createWorld, createWalker, stepWalker, projectionPlatforms } =
+    woodland();
+  const world = createWorld(true);
+  const walker = createWalker();
+  assert.equal(projectionPlatforms.length, 3);
+  assert.ok(
+    world.pieces.length >= 3,
+    "bridge and roof shutters can move independently",
+  );
+  for (let i = 0; i < 240; i++)
+    stepWalker(world, walker, { forward: 1 }, 1 / 60);
+  assert.ok(walker.y < -5, "the hall has a real gap");
+});
