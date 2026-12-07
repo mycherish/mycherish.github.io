@@ -105,11 +105,11 @@ test("the ruins require two jumps and their rune opens the summit barrier", () =
 });
 
 test("observatory uses the same three-dimensional movement and a two-gap projection", () => {
-  const { createWorld, createWalker, stepWalker, projectionPlatforms } =
+  const { createWorld, createWalker, stepWalker, projectionRoutes } =
     woodland();
   const world = createWorld(true);
   const walker = createWalker();
-  assert.equal(projectionPlatforms.length, 3);
+  assert.equal(projectionRoutes.summit.platforms.length, 3);
   assert.ok(
     world.pieces.length >= 3,
     "bridge and roof shutters can move independently",
@@ -117,4 +117,35 @@ test("observatory uses the same three-dimensional movement and a two-gap project
   for (let i = 0; i < 240; i++)
     stepWalker(world, walker, { forward: 1 }, 1 / 60);
   assert.ok(walker.y < -5, "the hall has a real gap");
+});
+
+test("the ferry lantern swaps the traversable surfaces while the checkpoint stays solid", () => {
+  const { ferryPlatforms } = woodland();
+  const lit = ferryPlatforms(true).map(([left]) => left);
+  const unlit = ferryPlatforms(false).map(([left]) => left);
+  assert.equal(lit.join(","), "0,340,670,1210");
+  assert.equal(unlit.join(","), "0,670,880,1210");
+});
+
+test("observatory bridge positions lead to different projection landings", () => {
+  const { projectionRoutes } = woodland();
+  const { summit, cache } = projectionRoutes;
+  assert.deepEqual(
+    Array.from(summit.platforms[0]),
+    Array.from(cache.platforms[0]),
+  );
+  assert.equal(
+    summit.platforms.at(-1)[1],
+    1120,
+    "the summit route reaches the lever",
+  );
+  assert.ok(
+    cache.platforms.at(-1)[1] < 700,
+    "the cache route ends before the lever",
+  );
+  assert.ok(summit.ceiling, "the first summit jump has limited headroom");
+  assert.ok(
+    cache.platforms.at(-1)[2] < summit.platforms[1][2],
+    "the cache is a raised landing",
+  );
 });

@@ -239,10 +239,10 @@ other = "开始游戏"
 other = "暂无游戏。"
 
 [gamesMarioSummary]
-other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。进入星轨观测站，切换视角打开穹顶。"
+other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。进入星轨观测站，切换视角打开穹顶，再点亮雾海渡口的航道。"
 
 [gamesMarioFormat]
-other = "2D / 3D · 3 个关卡"
+other = "2D / 3D · 4 个关卡"
 
 [gamesMarioImageAlt]
 other = "Mario · Beyond Dimensions 的草甸实机画面"
@@ -263,10 +263,10 @@ other = "从观测站的检查点继续。"
 other = "靠近黄铜控制台，按 E 转动桥面。"
 
 [gameDimensionsStationPortal]
-other = "桥面对齐后，走进投影门。"
+other = "查看控制台的投影预览，按 E 换路线，或走进投影门。"
 
 [gameDimensionsStationCross]
-other = "跳过两处缺口，拉下对岸的拉杆。"
+other = "低梁下短跳，再长按跳跃登上高台，拉下拉杆。"
 
 [gameDimensionsStationLookUp]
 other = "穹顶正在打开，抬头看。"
@@ -287,4 +287,76 @@ other = "从观测站检查点重试，金币和桥面状态都会保留。"
 other = "你打开了观测站穹顶，共收集 {count} / {total} 枚金币。"
 
 [gameDimensionsStationProjectionKeys]
-other = "A / D 移动 · 空格 跳跃 · E 拉杆 · Esc 暂停"
+other = "A / D 移动 · 空格 跳跃（长按跳更高）· E 交互 · Esc 暂停"
+
+[gameDimensionsFerry]
+other = "雾海渡口"
+
+[gameDimensionsFerryStart]
+other = "靠近岸边开关，按 E 点亮提灯。"
+
+[gameDimensionsFerryLightPath]
+other = "沿亮起的栈道跳到中途平台。"
+
+[gameDimensionsFerryDim]
+other = "在中途平台按 E 熄灭提灯，浮石就会显现。"
+
+[gameDimensionsFerryDarkPath]
+other = "跳过浮石，到灯塔挂上提灯。"
+
+[gameDimensionsFerryFinished]
+other = "航道已点亮。"
+
+[gameDimensionsFerrySwitchOn]
+other = "点亮提灯 · E"
+
+[gameDimensionsFerrySwitchOff]
+other = "熄灭提灯 · E"
+
+[gameDimensionsFerryHang]
+other = "挂上提灯 · E"
+
+[gameDimensionsFerrySaved]
+other = "已保存中途检查点。"
+
+[gameDimensionsFerryResume]
+other = "重返渡口"
+
+[gameDimensionsFerryResumeText]
+other = "从渡口的检查点继续。"
+
+[gameDimensionsFerryLost]
+other = "从最近的安全平台重试，金币和提灯状态都会保留。"
+
+[gameDimensionsFerryWon]
+other = "你点亮了航道，共收集 {count} / {total} 枚金币。"
+
+[gameDimensionsFerryKeys]
+other = "A / D 移动 · 空格 跳跃 · E 交互 · Esc 暂停"
+
+[gameDimensionsStationNextTitle]
+other = "星图已点亮"
+
+[gameDimensionsStationNextText]
+other = "星图上标出了一座失去灯光的渡口。带上提灯，去海边看看。"
+
+[gameDimensionsFerryContinue]
+other = "前往雾海渡口 →"
+
+[gameDimensionsFerryWinTitle]
+other = "灯塔亮了"
+
+[gameDimensionsStationCache]
+other = "跳到高处拿金币。靠近任一投影门，按 E 返回控制台。"
+
+[gameDimensionsStationReturn]
+other = "返回控制台 · E"
+
+[gameDimensionsStationSummitMap]
+other = "拉杆路线"
+
+[gameDimensionsStationCacheMap]
+other = "金币路线"
+
+[gameDimensionsStationMapCandidate]
+other = "首个桥位：{route}"

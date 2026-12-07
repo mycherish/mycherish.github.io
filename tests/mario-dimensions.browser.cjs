@@ -126,7 +126,7 @@ async function driveTo(page, key, axis, target) {
 
 for (const engine of [chromium, webkit]) {
   test(
-    engine.name() + " three-chapter journey through the observatory",
+    engine.name() + " four-chapter journey through the mistwater landing",
     { timeout: 120000 },
     async () => {
       const browser = await engine.launch();
@@ -390,14 +390,27 @@ for (const engine of [chromium, webkit]) {
           }, target);
           await page.keyboard.up("KeyD");
         };
-        for (const ledge of [246, 616]) {
-          await moveProjection(ledge);
-          await page.keyboard.down("Space");
-          await hold(page, "KeyD", 35);
-          await page.keyboard.up("Space");
-          await hold(page, "KeyD", 15);
-          assert.equal((await meadow(page)).mode, "playing");
-        }
+        await moveProjection(246);
+        await page.keyboard.down("Space");
+        await hold(page, "KeyD", 7);
+        await page.keyboard.up("Space");
+        await hold(page, "KeyD", 24);
+        await advance(page, 10);
+        assert.equal(
+          (await meadow(page)).y,
+          356,
+          "short jump lands beyond the low beam",
+        );
+        await moveProjection(492);
+        await page.keyboard.down("Space");
+        await hold(page, "KeyD", 44);
+        await page.keyboard.up("Space");
+        await advance(page, 24);
+        assert.equal(
+          (await meadow(page)).y,
+          304,
+          "long jump reaches the raised platform",
+        );
         await moveProjection(980);
         assert.match(
           await page.locator("#stationAction").textContent(),
@@ -407,14 +420,77 @@ for (const engine of [chromium, webkit]) {
         await advance(page, 120);
         if (engine === chromium) await capture(page, "observatory-stars");
         await advance(page, 50);
-        assert.equal((await forest(page)).mode, "won");
+        assert.equal((await forest(page)).mode, "stationReady");
         assert.equal(await goalLine.textContent(), "星图已点亮。");
         assert.equal(await page.locator("#woodland").isVisible(), true);
-        if (engine === chromium) await capture(page, "observatory-dome-open");
         await page.reload();
         await advance(page, 2);
-        assert.equal((await forest(page)).mode, "won");
-        assert.equal(await goalLine.textContent(), "星图已点亮。");
+        assert.equal((await forest(page)).mode, "stationReady");
+        await page.locator("#action").click();
+        await advance(page, 65);
+        assert.equal((await meadow(page)).chapter, "ferry");
+        assert.equal(await page.locator("#game").isVisible(), true);
+        assert.match(await goalLine.textContent(), /点亮提灯/);
+
+        async function jumpRight(ledge) {
+          await moveProjection(ledge);
+          await page.keyboard.down("Space");
+          await hold(page, "KeyD", 39);
+          await page.keyboard.up("Space");
+          await advance(page, 25);
+        }
+        await jumpRight(196);
+        await advance(page, 30);
+        assert.equal(
+          (await meadow(page)).mode,
+          "lost",
+          "unlit boardwalk cannot be landed on",
+        );
+        await page.locator("#action").click();
+        assert.equal((await meadow(page)).x, 108);
+        await page.keyboard.press("KeyE");
+        assert.match(await goalLine.textContent(), /亮起的栈道/);
+        await advance(page, 2);
+        if (engine === chromium) await capture(page, "ferry-boardwalk");
+        await jumpRight(196);
+        await jumpRight(526);
+        assert.match(await goalLine.textContent(), /中途平台按 E/);
+        const ferryScore = await page.locator("#score").textContent();
+        await page.reload();
+        await advance(page, 2);
+        assert.equal((await meadow(page)).mode, "checkpoint");
+        assert.equal((await meadow(page)).x, 704);
+        assert.match(await goalLine.textContent(), /中途平台按 E/);
+        assert.equal(await page.locator("#score").textContent(), ferryScore);
+        await page.locator("#action").click();
+        await page.keyboard.press("KeyE");
+        assert.match(await goalLine.textContent(), /跳过浮石/);
+        await advance(page, 2);
+        if (engine === chromium) await capture(page, "ferry-stepping-stones");
+        await hold(page, "KeyD", 54);
+        await advance(page, 80);
+        assert.equal((await meadow(page)).mode, "lost");
+        await page.locator("#action").click();
+        assert.equal((await meadow(page)).x, 704);
+        assert.match(await goalLine.textContent(), /跳过浮石/);
+        assert.equal(await page.locator("#score").textContent(), ferryScore);
+        await jumpRight(735);
+        await jumpRight(1066);
+        await moveProjection(1340);
+        await page.keyboard.press("KeyE");
+        assert.equal((await meadow(page)).mode, "won");
+        assert.equal(await goalLine.textContent(), "航道已点亮。");
+        await page.keyboard.press("Enter");
+        assert.equal(
+          (await meadow(page)).mode,
+          "won",
+          "Enter outside the replay button cannot reset progress",
+        );
+        await page.reload();
+        await advance(page, 2);
+        assert.equal((await meadow(page)).mode, "won");
+        assert.equal(await goalLine.textContent(), "航道已点亮。");
+        if (engine === chromium) await capture(page, "ferry-lighthouse");
         assert.deepEqual(diagnostics, { errors: [], external: [] });
       } finally {
         await browser.close();
@@ -586,6 +662,139 @@ test("a pre-observatory completion resumes at the new entrance", async () => {
       await page.locator("#forestObjective").textContent(),
       /转动桥面/,
     );
+    assert.deepEqual(diagnostics, { errors: [], external: [] });
+  } finally {
+    await browser.close();
+  }
+});
+
+test("a previous release's observatory completion unlocks the ferry", async () => {
+  const browser = await webkit.launch();
+  try {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("beyond-dimensions-v1")) {
+        localStorage.setItem(
+          "beyond-dimensions-v1",
+          JSON.stringify({
+            version: 1,
+            meadow: 12,
+            coins: [0, 1],
+            stationStage: "complete",
+            stationCoins: [1],
+            won: true,
+          }),
+        );
+      }
+    });
+    const diagnostics = await openGame(page);
+    assert.equal((await forest(page)).mode, "stationReady");
+    assert.equal((await forest(page)).score, 15);
+    await page.locator("#action").click();
+    await advance(page, 66);
+    assert.equal((await meadow(page)).chapter, "ferry");
+    assert.equal(await page.locator("#score").textContent(), "15");
+    assert.deepEqual(diagnostics, { errors: [], external: [] });
+  } finally {
+    await browser.close();
+  }
+});
+
+test("the observatory console switches to the coin route and the return portals preserve the reward", async () => {
+  const browser = await webkit.launch();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+    });
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("beyond-dimensions-v1"))
+        localStorage.setItem(
+          "beyond-dimensions-v1",
+          JSON.stringify({
+            version: 1,
+            meadow: 8,
+            coins: [0, 4],
+            stationStage: "align",
+            bridgeReached: true,
+            runeLit: true,
+          }),
+        );
+    });
+    const diagnostics = await openGame(page);
+    await page.locator("#action").click();
+    await driveTo(page, "KeyW", "z", 2.55);
+    assert.match(
+      await page.locator("#stationMapTitle").textContent(),
+      /拉杆路线/,
+    );
+    await page.keyboard.press("KeyE");
+    assert.equal(
+      await page.locator("#stationMapTitle").textContent(),
+      "拉杆路线",
+    );
+    await advance(page, 55);
+    await page.keyboard.press("KeyE");
+    assert.equal(
+      await page.locator("#stationMapTitle").textContent(),
+      "金币路线",
+    );
+    await advance(page, 55);
+    await capture(page, "observatory-cache-preview");
+    await driveTo(page, "KeyW", "z", 6.22);
+    await advance(page, 62);
+    assert.match(
+      await page.locator("#forestObjective").textContent(),
+      /跳到高处拿金币/,
+    );
+    await page.reload();
+    await advance(page, 2);
+    await page.locator("#action").click();
+    assert.match(
+      await page.locator("#forestObjective").textContent(),
+      /跳到高处拿金币/,
+    );
+    await page.keyboard.down("KeyD");
+    await page.evaluate(() => {
+      for (let i = 0; i < 80 && p.x < 249; i++) window.advanceGame();
+    });
+    await page.keyboard.down("Space");
+    await advance(page, 45);
+    await page.keyboard.up("Space");
+    await page.keyboard.up("KeyD");
+    await advance(page, 26);
+    assert.equal((await meadow(page)).y, 282);
+    assert.equal(await page.locator("#score").textContent(), "11");
+    assert.match(
+      await page.locator("#stationAction").textContent(),
+      /返回控制台/,
+    );
+    await capture(page, "observatory-cache-platform");
+    await page.keyboard.press("KeyE");
+    await advance(page, 62);
+    assert.equal(
+      await page.locator("body").getAttribute("data-view"),
+      "station3d",
+    );
+    assert.equal(await page.locator("#score").textContent(), "11");
+    await driveTo(page, "KeyW", "z", 2.55);
+    await page.keyboard.press("KeyE");
+    assert.equal(
+      await page.locator("#stationMapTitle").textContent(),
+      "拉杆路线",
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fitting = await page
+      .locator("#stationPreview")
+      .evaluate((preview) => {
+        const box = preview.getBoundingClientRect();
+        return (
+          box.width > 0 &&
+          box.left >= 0 &&
+          box.right <= innerWidth &&
+          document.documentElement.scrollWidth <= innerWidth
+        );
+      });
+    assert.equal(fitting, true, "the console preview fits a 390px viewport");
     assert.deepEqual(diagnostics, { errors: [], external: [] });
   } finally {
     await browser.close();

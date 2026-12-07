@@ -239,10 +239,10 @@ other = "Play game"
 other = "No games yet."
 
 [gamesMarioSummary]
-other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate. Switch perspectives again to open the observatory dome."
+other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate. Switch perspectives again to open the observatory dome, then light the route across a foggy landing."
 
 [gamesMarioFormat]
-other = "2D / 3D · 3 chapters"
+other = "2D / 3D · 4 chapters"
 
 [gamesMarioImageAlt]
 other = "A jump over the meadow trail in Mario · Beyond Dimensions"
@@ -260,13 +260,13 @@ other = "Back to the observatory"
 other = "Continue from your observatory checkpoint."
 
 [gameDimensionsStationAlign]
-other = "Approach the brass console and press E to align the bridge."
+other = "Approach the brass console and press E to set the bridge."
 
 [gameDimensionsStationPortal]
-other = "Cross into the projection door when the bridge aligns."
+other = "Check the projection at the console. Press E to change the route, or step into the portal."
 
 [gameDimensionsStationCross]
-other = "Jump both gaps and pull the lever at the far end."
+other = "Hop under the beam, then hold Jump to reach the high platform and its lever."
 
 [gameDimensionsStationLookUp]
 other = "The dome is opening. Look up."
@@ -287,4 +287,76 @@ other = "Try again from the observatory checkpoint. Your coins and bridge alignm
 other = "You opened the observatory dome and collected {count} / {total} coins."
 
 [gameDimensionsStationProjectionKeys]
-other = "A / D Move · Space Jump · E Pull lever · Esc Pause"
+other = "A / D Move · Space Jump (hold for height) · E Interact · Esc Pause"
+
+[gameDimensionsFerry]
+other = "Mistwater Landing"
+
+[gameDimensionsFerryStart]
+other = "Approach the switch by the shore and press E to light the lantern."
+
+[gameDimensionsFerryLightPath]
+other = "Follow the lit boardwalk to the halfway landing."
+
+[gameDimensionsFerryDim]
+other = "At the halfway landing, press E to put out the lantern and reveal the stepping stones."
+
+[gameDimensionsFerryDarkPath]
+other = "Cross the stepping stones and hang the lantern at the lighthouse."
+
+[gameDimensionsFerryFinished]
+other = "The channel is lit."
+
+[gameDimensionsFerrySwitchOn]
+other = "Light lantern · E"
+
+[gameDimensionsFerrySwitchOff]
+other = "Put out lantern · E"
+
+[gameDimensionsFerryHang]
+other = "Hang lantern · E"
+
+[gameDimensionsFerrySaved]
+other = "Halfway landing saved."
+
+[gameDimensionsFerryResume]
+other = "Back to the landing"
+
+[gameDimensionsFerryResumeText]
+other = "Continue from your landing checkpoint."
+
+[gameDimensionsFerryLost]
+other = "Your coins and lantern state are saved. Try again from the last safe landing."
+
+[gameDimensionsFerryWon]
+other = "You lit the channel and collected {count} of {total} coins."
+
+[gameDimensionsFerryKeys]
+other = "A / D Move · Space Jump · E Interact · Esc Pause"
+
+[gameDimensionsStationNextTitle]
+other = "The star chart is awake"
+
+[gameDimensionsStationNextText]
+other = "A lightless landing is marked on the chart. Carry the lantern to the coast."
+
+[gameDimensionsFerryContinue]
+other = "Go to the landing →"
+
+[gameDimensionsFerryWinTitle]
+other = "The lighthouse is lit"
+
+[gameDimensionsStationCache]
+other = "Reach the raised coin platform. Press E at either portal to return to the console."
+
+[gameDimensionsStationReturn]
+other = "Return to console · E"
+
+[gameDimensionsStationSummitMap]
+other = "Lever route"
+
+[gameDimensionsStationCacheMap]
+other = "Coin route"
+
+[gameDimensionsStationMapCandidate]
+other = "First setting: {route}"
