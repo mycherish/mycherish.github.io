@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="logo-c-title logo-c-desc">
+  <title id="logo-c-title">Caelum Ledger — C 星空账本</title>
+  <desc id="logo-c-desc">深绿底，米白打开的书页与上方四角星。</desc>
+  <rect width="512" height="512" fill="#526b54"/>
+  <path fill="#f6f6f3" d="M256 78C261 109 275 123 306 128C275 133 261 147 256 178C251 147 237 133 206 128C237 123 251 109 256 78Z"/>
+  <path fill="#f6f6f3" d="M92 258C146 241 207 249 248 280L248 402C207 375 146 367 92 384Z"/>
+  <path fill="#f6f6f3" d="M420 258C366 241 305 249 264 280L264 402C305 375 366 367 420 384Z"/>
+  <g fill="none" stroke="#526b54" stroke-width="9" stroke-linecap="round" opacity=".46">
+    <path d="M124 305C167 291 203 298 229 316"/>
+    <path d="M124 347C167 333 203 340 229 358"/>
+    <path d="M388 305C345 291 309 298 283 316"/>
+    <path d="M388 347C345 333 309 340 283 358"/>
+  </g>
+</svg>

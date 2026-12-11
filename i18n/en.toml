@@ -82,6 +82,21 @@ other = "EN"
 [siteLatest]
 other = "Latest writing"
 
+[homeProductsTitle]
+other = "Products"
+
+[homeProductCta]
+other = "Try it now"
+
+[caelumLedgerName]
+other = "Caelum Ledger"
+
+[caelumLedgerAlias]
+other = "云岫账本"
+
+[caelumLedgerTagline]
+other = "A minimal, offline-first personal ledger."
+
 [cpCopyCode]
 other = "Copy code"
 

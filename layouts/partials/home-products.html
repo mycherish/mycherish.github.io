@@ -1,0 +1,26 @@
+{{- /* 首页产品入口：目前只有 Caelum Ledger，未来可向 $products 追加同构条目。 */ -}}
+{{- $ledger := dict
+  "name" (i18n "caelumLedgerName")
+  "alias" (i18n "caelumLedgerAlias")
+  "description" (i18n "caelumLedgerTagline")
+  "href" "https://mycherish.github.io/caelum-ledger/"
+  "logo" ("/images/products/caelum-ledger/logo-c.svg" | relURL)
+-}}
+{{- $products := slice $ledger -}}
+{{- with $products -}}
+<section class="home-products" aria-labelledby="home-products-title">
+  <h2 id="home-products-title" class="home-products-title">{{ i18n "homeProductsTitle" }}</h2>
+  <div class="home-products-list">
+    {{- range . -}}
+    <article class="home-product">
+      <img class="home-product-logo" src="{{ .logo }}" width="52" height="52" alt="" decoding="async">
+      <div class="home-product-copy">
+        <h3 class="home-product-name">{{ .name }}{{ with .alias }}<span class="home-product-alias">{{ . }}</span>{{ end }}</h3>
+        <p class="home-product-desc">{{ .description }}</p>
+      </div>
+      <a class="home-product-cta" href="{{ .href }}" aria-label="{{ i18n "homeProductCta" }} {{ .name }}">{{ i18n "homeProductCta" }} <span aria-hidden="true">↗</span></a>
+    </article>
+    {{- end -}}
+  </div>
+</section>
+{{- end -}}

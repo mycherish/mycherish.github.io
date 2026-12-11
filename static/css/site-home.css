@@ -185,3 +185,162 @@
 .entry-meta {
   color: var(--ui-meta);
 }
+
+/* ---- 首页产品入口：单张紧凑卡片，未来可复用同构结构追加产品 ---- */
+.home-products {
+  margin: 0 0 34px;
+}
+.home-products-title {
+  margin: 0 0 12px;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.home-products-list {
+  display: grid;
+  gap: 12px;
+}
+.home-product {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-1);
+  transition:
+    transform var(--ui-fast) var(--ui-ease),
+    border-color var(--ui-fast) var(--ui-ease),
+    box-shadow var(--ui-fast) var(--ui-ease);
+}
+.home-product:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ui-accent) 26%, var(--ui-line));
+  box-shadow: var(--ui-shadow-2);
+}
+.home-product-logo {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.home-product-copy {
+  min-width: 0;
+}
+.home-product-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+.home-product-alias {
+  color: var(--ui-meta);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.home-product-desc {
+  margin: 5px 0 0;
+  color: var(--ui-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.home-product-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-line));
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: 13.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    border-color var(--ui-fast) var(--ui-ease);
+}
+.home-product:hover .home-product-cta {
+  border-color: color-mix(in srgb, var(--ui-accent) 40%, var(--ui-line));
+  background: var(--ui-panel);
+}
+.home-product-cta span {
+  transition: transform var(--ui-fast) var(--ui-ease);
+}
+.home-product:hover .home-product-cta span {
+  transform: translate(2px, -2px);
+}
+.home-product-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ui-radius-lg);
+  cursor: pointer;
+}
+.home-product-cta:focus-visible {
+  outline: none;
+}
+.home-product-cta:focus-visible::after {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .home-products {
+    margin-bottom: 28px;
+  }
+  .home-products-title {
+    margin-bottom: 10px;
+  }
+  .home-product {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 6px 14px;
+    padding: 16px;
+  }
+  .home-product-logo {
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .home-product-name {
+    gap: 6px;
+    font-size: 17px;
+  }
+  .home-product-alias {
+    font-size: 13px;
+  }
+  .home-product-desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .home-product-cta {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-product,
+  .home-product-cta,
+  .home-product-cta span {
+    transition: none !important;
+  }
+  .home-product:hover,
+  .home-product:hover .home-product-cta span {
+    transform: none;
+  }
+}

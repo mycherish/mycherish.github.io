@@ -82,6 +82,21 @@ other = "中文"
 [siteLatest]
 other = "最新文章"
 
+[homeProductsTitle]
+other = "产品"
+
+[homeProductCta]
+other = "立即体验"
+
+[caelumLedgerName]
+other = "Caelum Ledger"
+
+[caelumLedgerAlias]
+other = "云岫账本"
+
+[caelumLedgerTagline]
+other = "极简、离线优先的个人记账工具。"
+
 [cpCopyCode]
 other = "复制代码"
 

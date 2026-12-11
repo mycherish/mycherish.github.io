@@ -18,6 +18,9 @@
             </div>
         {{- end -}}
 
+        {{- /* Products */ -}}
+        {{- partial "home-products.html" . -}}
+
         {{- /* Posts */ -}}
         {{- if ne $posts.enable false | and .Site.RegularPages -}}
             {{- /* Paginate */ -}}
