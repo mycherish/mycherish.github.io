@@ -4,3 +4,10 @@
   summary: gamesMarioSummary
   format: gamesMarioFormat
   imageAlt: gamesMarioImageAlt
+
+- name: "烬潮 · EMBERWAKE"
+  route: emberwake/
+  image: images/games/emberwake-preview.webp
+  summary: gamesEmberwakeSummary
+  format: gamesEmberwakeFormat
+  imageAlt: gamesEmberwakeImageAlt

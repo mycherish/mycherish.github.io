@@ -262,6 +262,15 @@ other = "2D / 3D · 4 个关卡"
 [gamesMarioImageAlt]
 other = "Mario · Beyond Dimensions 的草甸实机画面"
 
+[gamesEmberwakeSummary]
+other = "原创暗黑奇幻横版动作游戏：八向走位、三段连斩，掠火突进、溯流挑飞、逆时展开星钟。撑过三波敌人，再迎战半血暴走的守钟人。"
+
+[gamesEmberwakeFormat]
+other = "横版动作 · 三波敌人 + 首领"
+
+[gamesEmberwakeImageAlt]
+other = "《烬潮 EMBERWAKE》中守钟人挥锤、金色斩击迸发的实机画面"
+
 [gameDimensionsBackToGames]
 other = "返回游戏列表"
 

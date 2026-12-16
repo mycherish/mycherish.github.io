@@ -262,6 +262,15 @@ other = "2D / 3D · 4 chapters"
 [gamesMarioImageAlt]
 other = "A jump over the meadow trail in Mario · Beyond Dimensions"
 
+[gamesEmberwakeSummary]
+other = "An original dark-fantasy side-scrolling action game. Move in eight directions, chain three slashes, dash through danger, launch foes skyward, and unfurl the astral clock for a five-hit burst. Survive three waves, then face the Clockkeeper at half health as he enrages."
+
+[gamesEmberwakeFormat]
+other = "Side-scrolling action · 3 waves + boss"
+
+[gamesEmberwakeImageAlt]
+other = "The Clockkeeper's golden hammer strike in EMBERWAKE"
+
 [gameDimensionsBackToGames]
 other = "Back to games"
 

@@ -39,6 +39,15 @@ test("Hugo publishes a localized game directory between home and the standalone 
     assert.match(directory, locale ? /Play game/ : /开始游戏/);
     assert.match(directory, /href="\/games\/mario\/(?:\?lang=[^"]+)?"/);
     assert.match(directory, /src="\/images\/games\/mario-gameplay.png"/);
+    assert.match(directory, /烬潮 · EMBERWAKE/);
+    assert.match(
+      directory,
+      new RegExp(`href="/emberwake/\\?lang=${locale ? "en" : "zh-CN"}"`),
+    );
+    assert.match(
+      directory,
+      /src="\/images\/games\/emberwake-preview.webp"/,
+    );
   }
   const standalone = read("games/mario");
   assert.match(standalone, /id="backToGames"/);
