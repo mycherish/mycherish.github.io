@@ -66,7 +66,7 @@ test("game directory supports localized entries, focus and reduced motion", asyn
               await nav.waitFor({ state: "hidden" });
             }
             const entry = page.getByRole("link", {
-              name: english ? /Play game Mario/ : /开始游戏 Mario/,
+              name: english ? /Play game Caelum/ : /开始游戏 Caelum/,
             });
             assert.equal(await entry.count(), 1);
             const format = await entry
@@ -76,17 +76,14 @@ test("game directory supports localized entries, focus and reduced motion", asyn
               .locator(".game-entry-summary")
               .innerText();
             assert.match(format, english ? /adventure/i : /冒险/);
-            assert.match(summary, english ? /dimension/i : /立体|纵深|维度/);
+            assert.match(summary, english ? /dimension/i : /星露精灵.*三维/);
             assert.doesNotMatch(
               `${format} ${summary}`,
               /关卡|章节|\b(?:chapters?|levels?)\b/i,
             );
             const view = await entry.evaluate((link) => {
               const img = link.querySelector("img");
-              const background = getComputedStyle(
-                link,
-                "::before",
-              ).backgroundColor;
+              const background = getComputedStyle(link).backgroundColor;
               const summary = getComputedStyle(
                 link.querySelector(".game-entry-summary"),
               );
@@ -134,16 +131,12 @@ test("game directory supports localized entries, focus and reduced motion", asyn
             await entry.focus();
             const focus = await entry.evaluate((link) => ({
               ring: getComputedStyle(link).outlineStyle,
-              animation: getComputedStyle(
-                link.querySelector(".game-entry-media"),
-                "::after",
-              ).animationName,
+              duration: parseFloat(
+                getComputedStyle(link.querySelector("img")).transitionDuration,
+              ),
             }));
             assert.equal(focus.ring, "solid");
-            assert.equal(
-              focus.animation,
-              mobile ? "none" : "game-directory-sweep",
-            );
+            assert.equal(focus.duration === 0, mobile);
             assert.equal(
               await entry.getAttribute("href"),
               `/caelum-beyond-dimensions/?lang=${english ? "en" : "zh-CN"}`,

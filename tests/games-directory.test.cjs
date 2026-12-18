@@ -45,7 +45,7 @@ test("Hugo publishes a localized game directory linking to the standalone games"
     );
     assert.match(directory, /id="header-desktop"/);
     assert.match(directory, /class="menu-item active" href="[^"]*\/games\//);
-    assert.match(directory, /Mario · Beyond Dimensions/);
+    assert.match(directory, /Caelum · Beyond Dimensions/);
     assert.match(directory, locale ? /Play game/ : /开始游戏/);
     assert.match(
       directory,
@@ -53,7 +53,10 @@ test("Hugo publishes a localized game directory linking to the standalone games"
         `href="/caelum-beyond-dimensions/\\?lang=${locale ? "en" : "zh-CN"}"`,
       ),
     );
-    assert.match(directory, /src="\/images\/games\/mario-gameplay.png"/);
+    assert.match(
+      directory,
+      /src="\/images\/games\/caelum-beyond-dimensions\.jpg"/,
+    );
     assert.match(directory, /烬潮 · EMBERWAKE/);
     assert.match(
       directory,
@@ -61,6 +64,9 @@ test("Hugo publishes a localized game directory linking to the standalone games"
     );
     assert.match(directory, /src="\/images\/games\/emberwake-preview.webp"/);
   }
+  assert.ok(
+    existsSync(join(output, "images/games/caelum-beyond-dimensions.jpg")),
+  );
   // The game lives in its own repository now; the blog keeps only the
   // directory card, and the old game URL redirects back to the directory.
   const legacyPath = join(output, "games/mario/index.html");

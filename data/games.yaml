@@ -1,13 +1,18 @@
-- name: "Mario · Beyond Dimensions"
+- name: "Caelum · Beyond Dimensions"
   route: caelum-beyond-dimensions/
-  image: images/games/mario-gameplay.png
-  summary: gamesMarioSummary
-  format: gamesMarioFormat
-  imageAlt: gamesMarioImageAlt
+  image: images/games/caelum-beyond-dimensions.jpg
+  width: 1200
+  height: 630
+  summary: gamesCaelumSummary
+  format: gamesCaelumFormat
+  imageAlt: gamesCaelumImageAlt
 
 - name: "烬潮 · EMBERWAKE"
   route: emberwake/
   image: images/games/emberwake-preview.webp
+  width: 1120
+  height: 490
+  tone: ember
   summary: gamesEmberwakeSummary
   format: gamesEmberwakeFormat
   imageAlt: gamesEmberwakeImageAlt

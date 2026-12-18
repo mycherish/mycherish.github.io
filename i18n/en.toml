@@ -253,17 +253,17 @@ other = "Play game"
 [gamesEmpty]
 other = "No games yet."
 
-[gamesMarioSummary]
-other = "Join Mario and see what happens when a flat world opens up into three dimensions."
+[gamesCaelumSummary]
+other = "Follow the star fairy through a meadow gate into a forest in three dimensions."
 
-[gamesMarioFormat]
+[gamesCaelumFormat]
 other = "2D / 3D · Adventure"
 
-[gamesMarioImageAlt]
-other = "A jump over the meadow trail in Mario · Beyond Dimensions"
+[gamesCaelumImageAlt]
+other = "The star fairy beside a moss-covered gate in a mountain meadow"
 
 [gamesEmberwakeSummary]
-other = "An original dark-fantasy side-scrolling action game. Move in eight directions, chain three slashes, dash through danger, launch foes skyward, and unfurl the astral clock for a five-hit burst. Survive three waves, then face the Clockkeeper at half health as he enrages."
+other = "Dodge and chain attacks through dark fantasy ruins. Survive three waves and face the Clockkeeper."
 
 [gamesEmberwakeFormat]
 other = "Side-scrolling action · 3 waves + boss"

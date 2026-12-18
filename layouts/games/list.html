@@ -10,16 +10,16 @@
   <ul class="game-directory-list">
     {{ range $index, $game := .Site.Data.games }}
     <li>
-      <a class="game-entry" href="{{ $game.route | relURL }}?lang={{ $language }}" aria-labelledby="game-play-{{ $index }} game-title-{{ $index }}">
+      <a class="game-entry"{{ with $game.tone }} data-tone="{{ . }}"{{ end }} href="{{ $game.route | relURL }}?lang={{ $language }}" aria-labelledby="game-play-{{ $index }} game-title-{{ $index }}">
         <div class="game-entry-media">
-          <img src="{{ $game.image | relURL }}" alt="{{ i18n $game.imageAlt }}" width="1120" height="490">
+          <img src="{{ $game.image | relURL }}" alt="{{ i18n $game.imageAlt }}" width="{{ $game.width }}" height="{{ $game.height }}">
         </div>
         <div class="game-entry-details">
           <p class="game-entry-format">{{ i18n $game.format }}</p>
           <h2 id="game-title-{{ $index }}">{{ $game.name }}</h2>
           <p class="game-entry-summary">{{ i18n $game.summary }}</p>
           <span class="game-entry-play" id="game-play-{{ $index }}">
-            {{ i18n "gamesPlay" }}<span aria-hidden="true">→</span>
+            <span class="game-entry-icon" aria-hidden="true"></span>{{ i18n "gamesPlay" }}
           </span>
         </div>
       </a>

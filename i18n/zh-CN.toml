@@ -253,17 +253,17 @@ other = "开始游戏"
 [gamesEmpty]
 other = "暂无游戏。"
 
-[gamesMarioSummary]
-other = "和马力欧一起出发，看看平面世界有了纵深，会变成什么模样。"
+[gamesCaelumSummary]
+other = "跟随星露精灵穿过草甸上的石门，从二维山丘走进三维森林。"
 
-[gamesMarioFormat]
+[gamesCaelumFormat]
 other = "2D / 3D · 跨维度冒险"
 
-[gamesMarioImageAlt]
-other = "Mario · Beyond Dimensions 的草甸实机画面"
+[gamesCaelumImageAlt]
+other = "草甸上的星露精灵和长满青苔的石门"
 
 [gamesEmberwakeSummary]
-other = "原创暗黑奇幻横版动作游戏：八向走位、三段连斩，掠火突进、溯流挑飞、逆时展开星钟。撑过三波敌人，再迎战半血暴走的守钟人。"
+other = "在暗黑奇幻的遗迹中连斩与闪避，撑过三波敌人，迎战守钟人。"
 
 [gamesEmberwakeFormat]
 other = "横版动作 · 三波敌人 + 首领"
