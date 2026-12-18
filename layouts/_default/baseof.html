@@ -1,4 +1,6 @@
 {{- partial "init.html" . -}}
+{{- /* LoveIt uses Page.Scratch on Hugo 0.136. Seed an object before features merge their config. */ -}}
+{{- .Scratch.SetInMap "this" "config" dict -}}
 
 <!DOCTYPE html>
 <html lang="{{ .Site.LanguageCode }}" data-default-theme="{{ .Site.Params.defaultTheme | default "auto" }}">

@@ -29,6 +29,16 @@ test("Hugo publishes a localized game directory linking to the standalone games"
     const prefix = locale ? "/en" : "";
     const home = read(locale);
     const directory = read(join(locale, "games"));
+    for (const [route, html] of [
+      [`${prefix}/`, home],
+      [`${prefix}/games/`, directory],
+    ]) {
+      assert.match(
+        html,
+        /window\.config\s*=\s*\{/,
+        `${route} must provide a configuration object for LoveIt`,
+      );
+    }
     assert.match(
       home,
       new RegExp(`class="menu-item[^"]*" href="${prefix}/games/"`),
@@ -49,10 +59,7 @@ test("Hugo publishes a localized game directory linking to the standalone games"
       directory,
       new RegExp(`href="/emberwake/\\?lang=${locale ? "en" : "zh-CN"}"`),
     );
-    assert.match(
-      directory,
-      /src="\/images\/games\/emberwake-preview.webp"/,
-    );
+    assert.match(directory, /src="\/images\/games\/emberwake-preview.webp"/);
   }
   // The game lives in its own repository now; the blog keeps only the
   // directory card, and the old game URL redirects back to the directory.

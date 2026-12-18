@@ -58,6 +58,13 @@ test("game directory supports localized entries, focus and reduced motion", asyn
               })
               .click();
             await page.waitForURL(`**${prefix}/games/`);
+            if (mobile) {
+              const toggle = page.locator("#menu-toggle-mobile");
+              await toggle.click();
+              await nav.waitFor({ state: "visible" });
+              await toggle.click();
+              await nav.waitFor({ state: "hidden" });
+            }
             const entry = page.getByRole("link", {
               name: english ? /Play game Mario/ : /开始游戏 Mario/,
             });
