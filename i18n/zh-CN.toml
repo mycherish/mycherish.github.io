@@ -254,10 +254,10 @@ other = "开始游戏"
 other = "暂无游戏。"
 
 [gamesMarioSummary]
-other = "跑过二维草甸，穿过石门进入三维森林。过桥、探索遗迹，点亮山顶传送门。进入星轨观测站，切换视角打开穹顶，再点亮雾海渡口的航道。"
+other = "和马力欧一起出发，看看平面世界有了纵深，会变成什么模样。"
 
 [gamesMarioFormat]
-other = "2D / 3D · 4 个关卡"
+other = "2D / 3D · 跨维度冒险"
 
 [gamesMarioImageAlt]
 other = "Mario · Beyond Dimensions 的草甸实机画面"

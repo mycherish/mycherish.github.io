@@ -62,6 +62,18 @@ test("game directory supports localized entries, focus and reduced motion", asyn
               name: english ? /Play game Mario/ : /开始游戏 Mario/,
             });
             assert.equal(await entry.count(), 1);
+            const format = await entry
+              .locator(".game-entry-format")
+              .innerText();
+            const summary = await entry
+              .locator(".game-entry-summary")
+              .innerText();
+            assert.match(format, english ? /adventure/i : /冒险/);
+            assert.match(summary, english ? /dimension/i : /立体|纵深|维度/);
+            assert.doesNotMatch(
+              `${format} ${summary}`,
+              /关卡|章节|\b(?:chapters?|levels?)\b/i,
+            );
             const view = await entry.evaluate((link) => {
               const img = link.querySelector("img");
               const background = getComputedStyle(

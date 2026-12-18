@@ -254,10 +254,10 @@ other = "Play game"
 other = "No games yet."
 
 [gamesMarioSummary]
-other = "Run across the 2D meadow, then step through the portal into a 3D woodland. Cross the bridge and climb the ruins to open the summit gate. Switch perspectives again to open the observatory dome, then light the route across a foggy landing."
+other = "Join Mario and see what happens when a flat world opens up into three dimensions."
 
 [gamesMarioFormat]
-other = "2D / 3D · 4 chapters"
+other = "2D / 3D · Adventure"
 
 [gamesMarioImageAlt]
 other = "A jump over the meadow trail in Mario · Beyond Dimensions"
