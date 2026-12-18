@@ -460,8 +460,8 @@ summary:focus-visible {
   }
 }
 
-/* ---- 小游戏入口（/games/mario/ 静态页 + 介绍文章共用） ----
-   静态页本身不经过 Hugo 渲染，自带一套本地调色板；博客侧的入口只用 --ui-* token，
+/* ---- 小游戏入口（/games/ 游戏目录 + 介绍文章共用） ----
+   游戏页已迁到独立仓库，自带一套本地调色板；博客侧的入口只用 --ui-* token，
    保证深浅两套主题下都与站点其它交互元素一致。
    注：主题的 [theme=dark] .single .content a 是 (0,3,1) 权重，会盖掉单独的 .content a；
    这里用 .single .content a.play-cta 同权重 + site-ui.css 后加载来压过它，避免深色下胶囊

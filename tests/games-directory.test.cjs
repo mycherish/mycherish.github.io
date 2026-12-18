@@ -1,11 +1,11 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
-const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { existsSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
 const { test } = require("node:test");
 
-test("Hugo publishes a localized game directory between home and the standalone game", (t) => {
+test("Hugo publishes a localized game directory linking to the standalone games", (t) => {
   const scratch = mkdtempSync(join(tmpdir(), "caelum-games-"));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const output = join(scratch, "public");
@@ -37,7 +37,12 @@ test("Hugo publishes a localized game directory between home and the standalone 
     assert.match(directory, /class="menu-item active" href="[^"]*\/games\//);
     assert.match(directory, /Mario · Beyond Dimensions/);
     assert.match(directory, locale ? /Play game/ : /开始游戏/);
-    assert.match(directory, /href="\/games\/mario\/(?:\?lang=[^"]+)?"/);
+    assert.match(
+      directory,
+      new RegExp(
+        `href="/caelum-beyond-dimensions/\\?lang=${locale ? "en" : "zh-CN"}"`,
+      ),
+    );
     assert.match(directory, /src="\/images\/games\/mario-gameplay.png"/);
     assert.match(directory, /烬潮 · EMBERWAKE/);
     assert.match(
@@ -49,7 +54,12 @@ test("Hugo publishes a localized game directory between home and the standalone 
       /src="\/images\/games\/emberwake-preview.webp"/,
     );
   }
-  const standalone = read("games/mario");
-  assert.match(standalone, /id="backToGames"/);
-  assert.match(standalone, /id="woodland-engine"/);
+  // The game lives in its own repository now; the blog keeps only the
+  // directory card, and the old game URL redirects back to the directory.
+  const legacyPath = join(output, "games/mario/index.html");
+  assert.equal(existsSync(legacyPath), true);
+  const legacy = readFileSync(legacyPath, "utf8");
+  assert.match(legacy, /http-equiv="refresh"/i);
+  assert.match(legacy, /\/games\//);
+  assert.doesNotMatch(legacy, /woodland-engine/);
 });

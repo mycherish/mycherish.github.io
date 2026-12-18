@@ -26,7 +26,7 @@ function contrast(first, second) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-test("game directory supports localized round trips, focus and reduced motion", async (t) => {
+test("game directory supports localized entries, focus and reduced motion", async (t) => {
   const browser = await chromium.launch();
   try {
     for (const width of [1440, 390]) {
@@ -125,13 +125,10 @@ test("game directory supports localized round trips, focus and reduced motion", 
               focus.animation,
               mobile ? "none" : "game-directory-sweep",
             );
-            await page.keyboard.press("Enter");
-            await page.waitForURL(
-              `**/games/mario/?lang=${english ? "en" : "zh-CN"}`,
+            assert.equal(
+              await entry.getAttribute("href"),
+              `/caelum-beyond-dimensions/?lang=${english ? "en" : "zh-CN"}`,
             );
-            assert.equal(await page.locator("#game").isVisible(), true);
-            await page.locator("#backToGames").click();
-            await page.waitForURL(`**${prefix}/games/`);
             assert.deepEqual(errors, []);
           } finally {
             await page.close();

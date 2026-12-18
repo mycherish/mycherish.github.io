@@ -12,7 +12,7 @@ featuredImagePreview: "/images/games/mario-preview.png"
 
 <!--more-->
 
-<p><a class="play-cta" href="/games/mario/">开始冒险 <span class="play-cta-arrow" aria-hidden="true">→</span></a></p>
+<p><a class="play-cta" href="/games/">开始冒险 <span class="play-cta-arrow" aria-hidden="true">→</span></a></p>
 
 <figure class="game-shot">
   <img src="/images/games/mario-gameplay.png" alt="Mario · Meadow Run 游戏画面：草甸、金币、砖块与蘑菇敌人" loading="lazy">
@@ -36,14 +36,14 @@ featuredImagePreview: "/images/games/mario-preview.png"
 
 ## 怎么部署到 GitHub Pages
 
-这个站点是 Hugo 生成的静态站，游戏本身又是不需要构建的单文件，所以直接放进 `static/` 目录就行——Hugo 会原样拷贝到产物里，不经过任何模板处理：
+游戏现在住在独立的 [`caelum-beyond-dimensions`](https://github.com/mycherish/caelum-beyond-dimensions) 仓库里，用自己的 GitHub Actions 工作流发布到 GitHub Pages 的项目站：
 
 ```text
-static/games/mario/index.html   →   https://mycherish.github.io/games/mario/
+https://mycherish.github.io/caelum-beyond-dimensions/
 ```
 
-推送后由现有的 GitHub Actions 工作流构建并发布，不需要额外的服务端，也不用改任何打包配置。
+这个博客（Hugo 静态站）只保留 [游戏目录](/games/) 里的入口卡片，不再存放游戏文件。推送博客后，原有的工作流照常构建发布。
 
-有两点值得记一笔：静态页不参与 Hugo 的站内搜索索引和 sitemap，所以我在顶部菜单加了「游戏」入口，并写下这篇文章把它链进来；页面里也补了一条返回博客的链接，免得进来之后只能靠浏览器后退键。
+有两点值得记一笔：独立仓库发布的游戏页不参与博客的站内搜索索引和 sitemap，所以顶部菜单的「游戏」先进入游戏目录，再从卡片进入游戏；游戏页里也补了一条返回游戏目录的链接，免得进来之后只能靠浏览器后退键。
 
-可以从 [草甸入口](/games/mario/) 开始冒险。保存页面的 HTML 文件后，也可以在支持 WebGL 的浏览器里离线打开。
+可以从 [游戏目录](/games/) 开始冒险。保存页面的 HTML 文件后，也可以在支持 WebGL 的浏览器里离线打开。
